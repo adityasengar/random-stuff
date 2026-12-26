@@ -11,13 +11,14 @@ Estimators
   alloc_eq       row estimator with equilibrium allocation (fair baseline for alloc_*)
 """
 import json
+import os
 import numpy as np
 import torch
-from common import MDN, assign, count_matrix, rev_T, timescales, emu_step, FRAME, NX, NY
+from common import MDN, assign, count_matrix, rev_T, timescales, emu_step, train_mdn, FRAME, NX, NY, TAG
 
 LAGF = 10
 lag = LAGF * FRAME
-ref = np.load("ref.npy")
+ref = np.load(f"ref{TAG}.npy")
 X = ref[:-LAGF].reshape(-1, 2); Y = ref[LAGF:].reshape(-1, 2)
 n_all = NX * NY
 a_all, b_all = assign(X), assign(Y)
@@ -30,8 +31,11 @@ b_all = np.where(b_all < 0, a_all, b_all)     # jumps into dropped cells count a
 C_true = count_matrix(a_all, b_all, n)
 T_true = rev_T(C_true); t_true = timescales(T_true, lag)[0]
 
-m = MDN(); m.load_state_dict(torch.load(f"emu_lag{LAGF}.pt"))
 rng = np.random.default_rng(0)
+if not os.path.exists(f"emu_lag{LAGF}{TAG}.pt"):          # train the emulator if Exp 1 did not
+    tr = np.random.default_rng(100).choice(len(X), 30_000, replace=False)
+    torch.save(train_mdn(X[tr], Y[tr], seed=0).state_dict(), f"emu_lag{LAGF}{TAG}.pt")
+m = MDN(); m.load_state_dict(torch.load(f"emu_lag{LAGF}{TAG}.pt"))
 # emulator pool: 300k equilibrium starts, S samples each -> emulator probabilities per start
 POOL, S = 300_000, 20
 pool = rng.choice(len(X), POOL, replace=False)
@@ -100,5 +104,5 @@ for B in (1_000, 5_000, 25_000):
         v = np.array(v) / t_true
         res[B][k] = dict(bias=float(v.mean() - 1), std=float(v.std()), rmse=float(np.sqrt(((v - 1) ** 2).mean())))
         print(f"  {k:13s} bias={v.mean() - 1:+.2f}  std={v.std():.2f}  rmse={res[B][k]['rmse']:.2f}", flush=True)
-json.dump(dict(t_true=float(t_true), t_emu=float(t_emu), results=res), open("exp2_results.json", "w"), indent=1)
-np.savez("msm_mats.npz", T_true=T_true, T_emu=T_emu, keep=keep)
+json.dump(dict(t_true=float(t_true), t_emu=float(t_emu), results=res), open(f"exp2_results{TAG}.json", "w"), indent=1)
+np.savez(f"msm_mats{TAG}.npz", T_true=T_true, T_emu=T_emu, keep=keep)

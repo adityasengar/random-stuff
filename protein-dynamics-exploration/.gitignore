@@ -1,4 +1,4 @@
-ref.npy
+ref*.npy
 *.pt
 *.npz
 __pycache__/
