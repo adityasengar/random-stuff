@@ -1,4 +1,5 @@
 ref*.npy
 *.pt
 *.npz
+*_log.txt
 __pycache__/

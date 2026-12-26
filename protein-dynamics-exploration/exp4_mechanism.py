@@ -15,7 +15,7 @@ import torch
 from common import (assign, count_matrix, rev_T, timescales, train_mdn, emu_step, train_flow,
                     flow_step, FRAME, NX, NY)
 
-torch.set_num_threads(4)
+torch.set_num_threads(2)
 LAGF, M = 10, 30_000
 lag = LAGF * FRAME
 ref = np.load("ref.npy")
@@ -24,7 +24,7 @@ n = NX * NY
 rng = np.random.default_rng(0)
 ev = rng.choice(len(X), 1_000_000, replace=False)
 xe, ye = X[ev], Y[ev]; a = assign(xe)
-C_md = count_matrix(a, assign(ye), n); keep = C_md.sum(1) > 2000
+C_md = count_matrix(a, assign(ye), n); keep = C_md.sum(1) > 20        # 20 of 1M starts; a higher cut removes the barrier cells
 t_md = timescales(rev_T(C_md[np.ix_(keep, keep)]), lag)[0]
 cell_count = np.bincount(assign(X), minlength=n)
 dens = cell_count / cell_count.sum()

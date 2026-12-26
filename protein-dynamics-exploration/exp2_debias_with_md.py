@@ -23,7 +23,7 @@ X = ref[:-LAGF].reshape(-1, 2); Y = ref[LAGF:].reshape(-1, 2)
 n_all = NX * NY
 a_all, b_all = assign(X), assign(Y)
 cnt = np.bincount(a_all, minlength=n_all)
-keep = np.flatnonzero(cnt > 2000)             # drop very rarely visited grid cells
+keep = np.flatnonzero(cnt > 200)              # drop only cells visited < 200 times in 12M frames
 remap = -np.ones(n_all, int); remap[keep] = np.arange(len(keep)); n = len(keep)
 ok = remap[a_all] >= 0
 X, Y, a_all, b_all = X[ok], Y[ok], remap[a_all[ok]], remap[b_all[ok]]

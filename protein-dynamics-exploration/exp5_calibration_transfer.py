@@ -21,7 +21,7 @@ X = ref[:-LAGF].reshape(-1, 2); Y = ref[LAGF:].reshape(-1, 2)
 n_all = NX * NY
 rng = np.random.default_rng(0)
 ev = rng.choice(len(X), 1_000_000, replace=False); xe, ye = X[ev], Y[ev]; a = assign(xe)
-C = count_matrix(a, assign(ye), n_all); keep = np.flatnonzero(C.sum(1) > 2000)
+C = count_matrix(a, assign(ye), n_all); keep = np.flatnonzero(C.sum(1) > 20)
 sub = np.ix_(keep, keep)
 T_true = rev_T(C[sub])
 cx = XLIM[0] + (keep // NY + 0.5) * (XLIM[1] - XLIM[0]) / NX
