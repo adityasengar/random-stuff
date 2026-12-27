@@ -131,6 +131,34 @@ After Kapusniak et al., "MarS-FM" (arXiv 2509.24779). Training targets are resam
 
 This is my reimplementation of the training recipe in a 2D toy, not the authors' model. The paper targets exploration and equilibrium statistics on unseen proteins, which this toy does not test.
 
+## Exp 9: emulator with an explicit kinetic layer
+
+`POT=two_slow TAG=_2s`. The transition density is factorised as `p(y|x) = sum_j K(j|x) G(y|x,j)`: a kinetic layer `K` picks the destination state, a conditional generator `G` produces the landing position. Kinetics are measured on a regular grid that is independent of the k-means states the layer uses. 30k pairs, 6,000 optimisation steps, four seeds. Ratios to MD for the slow (29.2) and second (5.41) timescales.
+
+| Model | Slow timescale, per seed | Second timescale, per seed | Mean abs. log error (slow / second) |
+|---|---|---|---|
+| Classical fine-grid MSM | 1.00, 1.00, 1.09, 1.01 | 1.01, 0.99, 1.03, 0.97 | 0.02 / 0.02 |
+| Monolithic mixture-density | 0.90, 0.90, 0.94, 0.92 | 0.96, 0.94, 0.98, 0.93 | 0.09 / 0.05 |
+| Monolithic flow-matching | 1.37, 1.47, 1.49, 1.37 | 1.33, 1.31, 1.41, 1.29 | 0.36 / 0.29 |
+| Layer: lookup on 100 states + mixture-density generator | 0.93, 0.92, 1.00, 0.95 | 0.98, 0.95, 1.00, 0.94 | 0.05 / 0.04 |
+| Layer: neural head on 10 states + mixture-density generator | 0.95, 0.97, 1.00, 0.97 | 0.99, 0.96, 1.01, 0.93 | 0.03 / 0.03 |
+| Layer: neural head on 10 states + flow-matching generator | 0.95, 0.98, 1.02, 0.98 | 0.99, 0.98, 1.03, 0.96 | 0.03 / 0.03 |
+
+Long rollouts: the factorised mixture-density model stays at 0.94 to 1.01 on the slow timescale; the factorised flow model drifts to 1.02 to 1.11; the monolithic flow model drifts to 1.51 to 1.70.
+
+Control demo: the lookup layer was tilted so that its own slow timescale should change by a chosen factor, and the emulator's output was then measured.
+
+| Requested change | Predicted (slow / second) | Measured, four seeds (slow) | Measured (second) |
+|---|---|---|---|
+| x1.5 | 1.50 / 1.06 | 1.41, 1.43, 1.44, 1.41 | 1.05 to 1.06 |
+| x0.67 | 0.67 / 0.90 | 0.68, 0.69, 0.70, 0.70 | 0.90 to 0.92 |
+
+- With the kinetic layer, both generator classes land within about 3% on both timescales, close to the classical estimate. The dependence on generator class seen in Exp 4 and 7 mostly disappears for single steps.
+- Editing the layer changes the emulator's kinetics roughly as predicted, with a shortfall of 4 to 6% on the slow-down.
+- The classical estimate is still at least as accurate. The factorised emulator only earns its keep where no per-system state model exists (unseen proteins), which this toy cannot test.
+
+Prior art for this design: Deep Generative MSMs (Wu et al., NeurIPS 2018) for single systems, and ProtWorld (arXiv 2612.18259, Dec 2026) for a transferable version with learned state codes, a policy over future codes and a conditional flow-matching generator.
+
 ## Caveats
 
 - 2D toys with tiny emulators; nothing here is a protein result.
