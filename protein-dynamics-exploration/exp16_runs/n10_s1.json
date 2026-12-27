@@ -1,0 +1,15 @@
+{
+ "beta": 4.0,
+ "n": 10,
+ "seed": 1,
+ "bursts": 400000,
+ "trans": 4000000,
+ "base_steps": 100000,
+ "gh_steps": 200000,
+ "n_eval": 1000000,
+ "classical_all_pairs_lag1": 2964.8282680231728,
+ "classical_all_pairs_lag10": 3980.6615362735447,
+ "bursts_touching_both_side_wells": 25,
+ "one_step_rollout_lag100": 2894.6360834866778,
+ "seconds_one_step": 573
+}

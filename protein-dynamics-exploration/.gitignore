@@ -3,3 +3,4 @@ ref*.npy
 *.npz
 *_log.txt
 __pycache__/
+*_out.txt
