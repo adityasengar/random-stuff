@@ -4,3 +4,4 @@ ref*.npy
 *_log.txt
 __pycache__/
 *_out.txt
+ala2/data/
