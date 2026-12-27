@@ -51,5 +51,31 @@
   "second": 203.42712796648223,
   "bond_std": 0.9998471140861511
  },
- "seconds_multi_lag_n10": 5444
+ "seconds_multi_lag_n10": 5444,
+ "multi_lag_n50_lag50": {
+  "slow": 4035.01109577254,
+  "second": 45.511961331341865,
+  "bond_std": 1.0029773712158203
+ },
+ "multi_lag_n50_lag500": {
+  "slow": 3942.4920803362556,
+  "second": 221.41920171785384,
+  "bond_std": 1.0013526678085327
+ },
+ "multi_lag_n50_layer_lag50": {
+  "slow": 3167.837676570509,
+  "second": 24.219388419371143,
+  "bond_std": 1.0016937255859375
+ },
+ "multi_lag_n50_layer_lag500": {
+  "slow": 3287.9119153239653,
+  "second": 220.88467620381553,
+  "bond_std": 1.0001225471496582
+ },
+ "control_halved_exit_lag50": {
+  "slow": 5039.364883530514,
+  "second": 22.577565675711536,
+  "bond_std": 1.0035367012023926
+ },
+ "seconds_multi_lag_n50": 7351
 }

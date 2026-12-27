@@ -49,12 +49,21 @@ def its(C, lag_frames, k=3):
 
 
 def its_rows(C, lag, k=2):
-    """Timescales (ps) from the row-normalised grid matrix; cells without a row are dropped."""
+    """Timescales (ps) from the row-normalised grid matrix. Cells without a row are dropped, and so is every
+    closed set of cells other than the main one: a single generated frame that stays in a rarely visited
+    cell would otherwise form a closed set and put a spurious eigenvalue at 1."""
+    from scipy.sparse.csgraph import connected_components
     kk = C.sum(1) > 0
     while True:
         S = C[np.ix_(kk, kk)]; ok = S.sum(1) > 0
-        if ok.all():
+        if not ok.all():
+            kk[np.flatnonzero(kk)[~ok]] = False
+            continue
+        n, lab = connected_components(S > 0, connection="strong")
+        closed = [i for i in range(n) if S[np.ix_(lab == i, lab != i)].sum() == 0]
+        if len(closed) <= 1:
             break
-        kk[np.flatnonzero(kk)[~ok]] = False
+        main = max(closed, key=lambda i: S[lab == i].sum())
+        kk[np.flatnonzero(kk)[np.isin(lab, [i for i in closed if i != main])]] = False
     w = np.sort(np.real(np.linalg.eigvals(S / S.sum(1, keepdims=True))))[::-1][1:k + 1]
     return [float(-lag / np.log(x)) if 0 < x < 1 else float("nan") for x in w]
