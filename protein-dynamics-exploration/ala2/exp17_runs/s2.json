@@ -1,0 +1,23 @@
+{
+ "seed": 2,
+ "walkers": 512,
+ "frames": 400,
+ "steps": 60000,
+ "hidden": 256,
+ "layers": 3,
+ "ode_midpoint_steps": 25,
+ "n_eval": 30000,
+ "exits_in_training_data": 70,
+ "classical_n10_lag10": [
+  2188.8669431410376,
+  20.289560160411046
+ ],
+ "classical_n50_lag10": [
+  2388.983606334723,
+  19.891230336699046
+ ],
+ "classical_lag1": [
+  2198.323214164551,
+  19.849039028081393
+ ]
+}
