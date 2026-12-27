@@ -21,7 +21,7 @@ import sys
 import time
 import numpy as np
 import torch
-from ala_common import assign, counts
+from ala_common import assign, counts, its_rows
 from feats import featurize, feat_phipsi
 from ala_models import Flow, KHead, emulate, coarse_state, N_STATES, NS_SIDE
 
@@ -30,21 +30,9 @@ SEED = int(sys.argv[1])
 STEPS = int(os.environ.get("STEPS", 60000)); HEAD_STEPS = int(os.environ.get("HEAD_STEPS", 20000))
 HID, LAY, BS = int(os.environ.get("HID", 256)), int(os.environ.get("LAY", 3)), 1024
 ODE = int(os.environ.get("ODE", 25))                       # midpoint steps (2 network calls each)
-N_EVAL = int(os.environ.get("N_EVAL", 60000))
+N_EVAL = int(os.environ.get("N_EVAL", 30000))
 OUT = os.environ.get("OUT", f"exp17_runs/s{SEED}.json")
 t0 = time.time()
-
-
-def its_rows(C, lag, k=2):
-    """Timescales (ps) from the row-normalised grid matrix; cells without a row are dropped."""
-    kk = C.sum(1) > 0
-    while True:
-        S = C[np.ix_(kk, kk)]; ok = S.sum(1) > 0
-        if ok.all():
-            break
-        kk[np.flatnonzero(kk)[~ok]] = False
-    w = np.sort(np.real(np.linalg.eigvals(S / S.sum(1, keepdims=True))))[::-1][1:k + 1]
-    return [float(-lag / np.log(x)) if 0 < x < 1 else float("nan") for x in w]
 
 
 cell = lambda f: assign(feat_phipsi(f.numpy() if torch.is_tensor(f) else f))
@@ -54,7 +42,7 @@ if __name__ == "__main__":
     X = np.load(f"data/train_s{SEED}.npy"); W, T1 = X.shape[:2]
     F = torch.as_tensor(featurize(X)); del X                         # (W, T+1, 31)
     A = cell(F)
-    ev = torch.as_tensor(np.load("data/eval_feats.npy"))[:N_EVAL]; a_ev = cell(ev)
+    ev = torch.as_tensor(np.load(os.environ.get("EVAL", "data/eval_feats.npy")))[:N_EVAL]; a_ev = cell(ev)
     row = {"seed": SEED, "walkers": W, "frames": T1 - 1, "steps": STEPS, "hidden": HID, "layers": LAY, "ode_midpoint_steps": ODE,
            "n_eval": len(ev), "exits_in_training_data": int(((A[:, :-1] // 18 >= 9) & (A[:, 1:] // 18 < 9)).sum())}
     save = lambda: json.dump(row, open(OUT, "w"), indent=1)

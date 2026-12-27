@@ -46,3 +46,15 @@ def eigs(C, k=3):
 def its(C, lag_frames, k=3):
     w = np.clip(eigs(C, k), 1e-12, 1 - 1e-12)
     return -lag_frames * FRAME_PS / np.log(w)
+
+
+def its_rows(C, lag, k=2):
+    """Timescales (ps) from the row-normalised grid matrix; cells without a row are dropped."""
+    kk = C.sum(1) > 0
+    while True:
+        S = C[np.ix_(kk, kk)]; ok = S.sum(1) > 0
+        if ok.all():
+            break
+        kk[np.flatnonzero(kk)[~ok]] = False
+    w = np.sort(np.real(np.linalg.eigvals(S / S.sum(1, keepdims=True))))[::-1][1:k + 1]
+    return [float(-lag / np.log(x)) if 0 < x < 1 else float("nan") for x in w]
