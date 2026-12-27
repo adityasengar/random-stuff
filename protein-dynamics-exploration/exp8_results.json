@@ -1,0 +1,61 @@
+{
+ "t_md": 88.70722263831678,
+ "rows": [
+  {
+   "seed": 0,
+   "fine_msm": 1.008928125991274,
+   "3 wells": {
+    "coarse_msm": 0.8594995863306021,
+    "emulator_one_step": 0.5988680693153967,
+    "emulator_rollout": 0.5760456020259763
+   },
+   "10 k-means": {
+    "coarse_msm": 0.867355336441929,
+    "emulator_one_step": 0.7133641135492752,
+    "emulator_rollout": 0.7130927614887773
+   }
+  },
+  {
+   "seed": 1,
+   "fine_msm": 0.9721359950562363,
+   "3 wells": {
+    "coarse_msm": 0.8067717540418174,
+    "emulator_one_step": 0.5065260487326075,
+    "emulator_rollout": 0.46689233801584756
+   },
+   "10 k-means": {
+    "coarse_msm": 0.8414454242138839,
+    "emulator_one_step": 0.6650434107186043,
+    "emulator_rollout": 0.640894807575821
+   }
+  },
+  {
+   "seed": 2,
+   "fine_msm": 1.034614428007946,
+   "3 wells": {
+    "coarse_msm": 0.8569316925008187,
+    "emulator_one_step": 0.5783702241025136,
+    "emulator_rollout": 0.5604009155042152
+   },
+   "10 k-means": {
+    "coarse_msm": 0.9114423540973089,
+    "emulator_one_step": 0.714119442973274,
+    "emulator_rollout": 0.7140944311493573
+   }
+  },
+  {
+   "seed": 3,
+   "fine_msm": 1.1535996792711245,
+   "3 wells": {
+    "coarse_msm": 0.9221026372203152,
+    "emulator_one_step": 0.6020826070718418,
+    "emulator_rollout": 0.5472494073966904
+   },
+   "10 k-means": {
+    "coarse_msm": 0.9593892477357164,
+    "emulator_one_step": 0.7584375885405971,
+    "emulator_rollout": 0.7410391346548515
+   }
+  }
+ ]
+}

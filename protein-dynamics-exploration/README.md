@@ -114,6 +114,23 @@ Lag 1, 30k pairs, four seeds, 6,000 optimisation steps. The extra loss makes the
 - Held-out likelihood of the four plain mixture-density models spans only 0.002 nats while their ratios span 0.82 to 1.07.
 - The flow model is worse here than in Exp 4 (fewer optimisation steps, 10 instead of 20 sampling steps), so its kinetics are sensitive to training and sampling budget.
 
+## Exp 8: a MarS-FM-style "MSM emulator" in the toy
+
+After Kapusniak et al., "MarS-FM" (arXiv 2509.24779). Training targets are resampled through a coarse Markov state model built from the training data (source state uniform, destination state drawn from the transition matrix, target frame uniform in the destination state). No state information at inference. Mixture-density emulator, four seeds; ratios for the slowest timescale.
+
+| Seed | Fine-grid MSM (classical) | Coarse MSM, 3 wells | Emulator, 3 wells | Coarse MSM, 10 k-means | Emulator, 10 k-means |
+|---|---|---|---|---|---|
+| 0 | 1.01 | 0.86 | 0.60 | 0.87 | 0.71 |
+| 1 | 0.97 | 0.81 | 0.51 | 0.84 | 0.67 |
+| 2 | 1.03 | 0.86 | 0.58 | 0.91 | 0.71 |
+| 3 | 1.15 | 0.92 | 0.60 | 0.96 | 0.76 |
+
+- The coarse state model is itself 4 to 19% too fast at this lag.
+- The emulator trained on its targets is faster still (0.51 to 0.76), and worse than the plain fixed-lag emulator of Exp 7 (0.82 to 1.07).
+- Long rollouts agree with single steps to within 0.05.
+
+This is my reimplementation of the training recipe in a 2D toy, not the authors' model. The paper targets exploration and equilibrium statistics on unseen proteins, which this toy does not test.
+
 ## Caveats
 
 - 2D toys with tiny emulators; nothing here is a protein result.
