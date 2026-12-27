@@ -216,9 +216,51 @@ Three-well system. Only one-step pairs at lag 0.1 are used (100k pairs, three se
 | Same model trained directly on long-trajectory pairs, gamma 0.99 | 0.99 | 0.98 | 0.99 |
 
 - Trained directly on long-horizon data, the geometric-horizon model gives the most consistent slow timescale of any emulator in this folder.
-- Bootstrapped from one-step pairs at a short horizon it improves on the plain one-step emulator trained on the same pairs.
+- Bootstrapped from one-step pairs at a short horizon it looked better than the plain one-step emulator trained on the same pairs. **Correction (Exp 12):** most of that gap is a read-out artefact. Reading any model on the grid at lag 0.1 carries the grid's own error (MD itself reads 0.83 that way); rolled out and read at lag 10 the plain emulator gives 0.88 to 0.95.
 - Bootstrapped at a long horizon it is not stable: the answer moves from about 0.5 to about 1.2 with training length. Not converged, and no stabilisation was tried.
 - Read-out check on true geometric-horizon data: 0.95 (gamma 0.9) and 0.99 (gamma 0.99).
+
+## Exp 12: multi-step targets for the bootstrapped geometric-horizon emulator
+
+Training data are bursts of n steps (step 0.1). For a source frame inside a burst, the target is a real later frame when the sampled horizon ends inside the burst, and otherwise a sample from the slowly updated model at the burst's last frame. Constant learning rate; the slowly updated model is evaluated at four checkpoints. Values are estimate / MD reference for the slow timescale. Per-run files are in `exp12_runs/`.
+
+Read-out note: MD read on the same grid gives 0.83 at lag 0.1 and 0.99 at lag 10, so every model is compared at a long read-out (rolled out to 100 steps, or through the geometric horizon).
+
+**Three-well (reference 92), 200k transitions, mean horizon 100 steps (gamma 0.99), three seeds**
+
+| Model | 1-step data | 10-step bursts | 50-step bursts |
+|---|---|---|---|
+| Classical grid MSM at the longest lag in the burst | 0.71, 0.77, 0.88 | 1.03, 1.10, 1.06 | 1.54, 1.13, 1.16 |
+| One-step emulator, rolled out 100 steps | 0.88, 0.95, 0.93 | 1.04, 0.93, 0.99 | not run |
+| Multi-lag emulator, rolled out in steps of the burst length | n/a | 1.14, 1.07, 1.09 | not run |
+| Geometric-horizon, final checkpoint | 1.02, 0.89, 0.99 | 1.02, 1.04, 1.04 | 1.15, 0.97, 0.99 |
+
+Convergence of the geometric-horizon model over the four checkpoints (seed 0): 1-step data 0.35, 0.54, 0.91, 1.02; 10-step bursts 1.01, 0.96, 1.00, 1.02; 50-step bursts 1.09, 1.12, 1.14, 1.15. A run three times longer on 10-step bursts (another data draw) gave 0.98, 1.02, 1.06, 1.06, where the classical and multi-lag estimates from the same bursts read 1.22 and 1.27 (not rolled out).
+
+**Two-slow-process system (reference 29.2 / 5.41), gamma 0.99, slow / second, three seeds**
+
+| Model | 10-step bursts | 50-step bursts |
+|---|---|---|
+| Classical grid MSM at lag n | 1.14/1.01, 1.06/1.05, 1.00/1.01 | 1.12/1.04, 1.11/1.04, 1.07/0.98 |
+| Multi-lag emulator read at lag n | 1.09/1.00, 1.06/1.06, 0.97/0.98 | 1.08/1.07, 1.09/1.10, 1.03/1.12 |
+| Geometric-horizon, final checkpoint | 1.14/1.06, 1.07/0.98, 0.93/0.99 | 1.01/1.03, 0.97/1.05, 1.02/1.00 |
+
+**High barrier (BETA=4, reference about 4600 with roughly 6% uncertainty; MD on the evaluation set reads 1.12), 4M transitions, two seeds**
+
+| Model | 10-step bursts | 50-step bursts |
+|---|---|---|
+| Classical grid MSM at lag n | 0.88, 0.94 | 1.34, 1.46 |
+| One-step emulator, rolled out 100 steps | 0.56, 0.71 | not run |
+| Multi-lag emulator, rolled out to 100 steps | 1.07, 1.17 | 1.16, 1.83 |
+| Geometric-horizon, mean horizon 100 steps | 0.89, 0.77 (checkpoints swing 0.9 to 1.45) | not run |
+| Geometric-horizon, mean horizon 1000 steps | 0.86, 0.73 (still rising) | 1.06, 1.04 |
+
+- Multi-step targets fix the instability seen in Exp 11: with bursts of 10 or more steps the estimate is at its final value from the first or second checkpoint and does not drift in a longer run.
+- On the two easy systems the geometric-horizon model is as accurate as the best baseline, not clearly better. Everything that sees more than one step is within about 10%.
+- At the high barrier the one-step emulator rolled out is 1.4 to 1.8 times too fast. The geometric-horizon model with 50-step bursts and a long horizon is the most accurate entry (1.04 to 1.06). A multi-lag emulator on 10-step bursts is close (1.07, 1.17) but erratic on 50-step bursts (1.16, 1.83).
+- The geometric-horizon model with 10-step bursts is noisy or unconverged at the high barrier. It needs bursts that are not much shorter than a tenth of its horizon, or longer training.
+- A geometric-horizon sample costs one model call; the rolled-out baselines need 2 to 100.
+- Two seeds at the high barrier, three elsewhere; one small mixture-density model; no tuning.
 
 ## Caveats
 

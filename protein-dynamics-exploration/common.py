@@ -168,3 +168,26 @@ def train_flow(x, y, n_steps=15000, seed=0, bs=512, lr=2e-3):
 def flow_step(m, x, chunk=200000):
     x = torch.as_tensor(x)
     return torch.cat([m.sample(x[i:i + chunk]) for i in range(0, len(x), chunk)]).numpy()
+
+
+class LagMDN(nn.Module):
+    """Lag-conditioned mixture-density emulator p(y | x, log lag)."""
+    def __init__(self, K=12, h=64):
+        super().__init__()
+        self.K = K
+        self.net = nn.Sequential(nn.Linear(3, h), nn.SiLU(), nn.Linear(h, h), nn.SiLU(), nn.Linear(h, K * 5))
+
+    def params(self, x, lt):
+        o = self.net(torch.cat([x, lt], -1)).view(-1, self.K, 5)
+        return o[..., 0], x[:, None, :] + o[..., 1:3], o[..., 3:5].clamp(-6, 2)
+
+    def nll(self, x, lt, y):
+        logit, mu, ls = self.params(x, lt)
+        lp = -0.5 * (((y[:, None, :] - mu) / ls.exp()) ** 2).sum(-1) - ls.sum(-1)
+        return -torch.logsumexp(torch.log_softmax(logit, -1) + lp, -1).mean()
+
+    @torch.no_grad()
+    def sample(self, x, lt):
+        logit, mu, ls = self.params(x, lt)
+        k = torch.distributions.Categorical(logits=logit).sample(); i = torch.arange(len(x))
+        return mu[i, k] + ls[i, k].exp() * torch.randn(len(x), 2)
