@@ -86,5 +86,42 @@
    },
    "train_logloss": 1.6114825010299683
   }
- }
+ },
+ "emulator": {
+  "10": {
+   "mono_exit": 0.008550000376999378,
+   "256x3_20k": {
+    "head_exit": 0.004449999891221523,
+    "generated_exit": 0.004449999891221523,
+    "head_exit_generated_stay": 0.0,
+    "head_stay_generated_exit": 0.0,
+    "generated_in_head_state": 0.9157000184059143
+   },
+   "256x3_3k": {
+    "head_exit": 0.004100000020116568,
+    "generated_exit": 0.004100000020116568,
+    "head_exit_generated_stay": 0.0,
+    "head_stay_generated_exit": 0.0,
+    "generated_in_head_state": 0.915149986743927
+   }
+  },
+  "50": {
+   "mono_exit": 0.01665000058710575,
+   "256x3_20k": {
+    "head_exit": 0.01590000092983246,
+    "generated_exit": 0.01590000092983246,
+    "head_exit_generated_stay": 0.0,
+    "head_stay_generated_exit": 0.0,
+    "generated_in_head_state": 0.9149500131607056
+   },
+   "256x3_3k": {
+    "head_exit": 0.021150000393390656,
+    "generated_exit": 0.021150000393390656,
+    "head_exit_generated_stay": 0.0,
+    "head_stay_generated_exit": 0.0,
+    "generated_in_head_state": 0.9157999753952026
+   }
+  }
+ },
+ "seconds": 2278
 }
