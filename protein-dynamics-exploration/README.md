@@ -261,6 +261,49 @@ Convergence of the geometric-horizon model over the four checkpoints (seed 0): 1
 - The geometric-horizon model with 10-step bursts is noisy or unconverged at the high barrier. It needs bursts that are not much shorter than a tenth of its horizon, or longer training.
 - A geometric-horizon sample costs one model call; the rolled-out baselines need 2 to 100.
 - Two seeds at the high barrier, three elsewhere; one small mixture-density model; no tuning.
+- The high-barrier training sets contain only about 20 to 45 complete crossings (counted in Exp 15), so differences of 10 to 20% between methods there are within data noise. The one-step emulator being 1.4 to 1.8 times too fast is larger than that.
+
+## Exp 13: geometric-horizon emulator in flow-matching form
+
+Three-well, 10-step bursts, 200k transitions, mean horizon 100 steps, 60k training steps, two seeds. Values at the three checkpoints (estimate / 92). Per-run files in `exp13_runs/`.
+
+| Training | Seed 0 | Seed 1 |
+|---|---|---|
+| Direct, on true long-horizon pairs (needs long trajectories) | 1.08, 1.06, 1.08 | 1.15, 1.10, 1.08 |
+| Bootstrapped, target = finished sample of the slowly updated model | 9.22, 9.30, 8.37 | 7.97, 8.08, 8.68 |
+| Bootstrapped, target = velocity field of the slowly updated model (TD2) | 0.94, 1.05, 1.05 | 0.91, 1.03, 1.09 |
+
+- Bootstrapping the velocity field works and matches the direct model. Bootstrapping finished samples fails by a factor of about 9.
+- The flow model sits about 5 to 9% slow even when trained directly, in line with the slow bias of flow emulators in Exp 4, 7 and 9.
+
+## Exp 14: one-pass generator trained with the energy score
+
+Same setting. Generator `y = x + net(x, noise)`, 8 samples per source. Per-run files in `exp14_runs/`.
+
+| Training | Seed 0 | Seed 1 |
+|---|---|---|
+| Direct, on true long-horizon pairs | 1.55, 1.37, 1.05 | 1.47, 1.24, 1.07 |
+| Bootstrapped on 10-step bursts | 2.86, 2.16, 2.40 | 2.18, 2.23, 1.86 |
+
+- Trained directly it reaches about 1.05, but slowly (1.5 at a quarter of training).
+- Bootstrapped it is about twice too slow and does not settle. Not usable as is.
+
+## Exp 15: event-based jump model
+
+Kinetics by counting core-to-core events over time at risk, the best case for an event-based emulator (no network error). Cores are found from the training frames. Frames before a burst first touches a core take the label of their basin. Three seeds; slow timescale ratio (slow / second for the two-slow system). Per-run files in `exp15_runs/`.
+
+| System | Model | 10-step bursts | 50-step bursts | 200-step bursts |
+|---|---|---|---|---|
+| Three-well | Jump model | 1.31, 1.32, 1.36 | 1.23, 1.02, 1.09 | 1.01, 0.99, 1.01 |
+| Three-well | Classical grid MSM at lag n | 1.03, 1.10, 1.06 | 1.54, 1.13, 1.16 | 1.12, 1.01, 1.19 |
+| Two-slow | Jump model | 1.57/1.61, 1.56/1.70, 1.54/1.60 | 1.14/1.20, 1.15/1.20, 1.08/1.21 | 1.06/1.17, 1.05/1.17, 1.09/1.13 |
+| Two-slow | Classical grid MSM at lag n | 1.14/1.01, 1.06/1.05, 1.00/1.01 | 1.12/1.04, 1.11/1.04, 1.07/0.98 | 1.16/2.51, 1.06/2.65, 1.14/2.84 |
+| High barrier | Jump model | 2.07, 2.29, 4.83 | 2.17, 2.07, 1.50 | 0.99, 1.55, 1.24 |
+| High barrier | Classical grid MSM at lag n | 0.88, 0.94, 1.41 | 1.34, 1.46, 1.10 | 1.03, 1.48, 1.28 |
+
+- With bursts much longer than a crossing (200 steps) the jump model is the most accurate estimate of the slow timescale on the three-well system.
+- With short bursts it is 1.3 to 4.8 times too slow: crossings that do not complete inside a burst are not counted. Discarding the unlabeled start frames instead of using basin labels makes it worse (2.3 to 8.0 at 10 steps).
+- It needs state definitions, which is the part that does not transfer across proteins without a learned lens (ProtWorld).
 
 ## Caveats
 
