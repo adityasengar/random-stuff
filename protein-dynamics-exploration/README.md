@@ -159,6 +159,36 @@ Control demo: the lookup layer was tilted so that its own slow timescale should 
 
 Prior art for this design: Deep Generative MSMs (Wu et al., NeurIPS 2018) for single systems, and ProtWorld (arXiv 2612.18259, Dec 2026) for a transferable version with learned state codes, a policy over future codes and a conditional flow-matching generator.
 
+## Exp 10: kinetic layer trained on short lags, tested on a long timescale
+
+Three-well system. Training pairs only at lags 0.1, 0.2 and 0.5 (100k pairs per lag, three seeds). Target: the slowest relaxation time, 92, which is 180 times the longest training lag. Values are estimate / 92.
+
+Two versions of the layer share the same state network `chi(x)` (soft membership in K states):
+
+- `exp10_rate_matrix_layer.py`: a reversible rate matrix `Q`, with every lag entering through `expm(Q * lag)`, trained by maximum likelihood of the transition density.
+- `exp10b_variational_layer.py`: the same states trained with a variational (VAMP-2) score; rates are read from the transition matrix on the learned states.
+
+| Estimator | Seed 0 | Seed 1 | Seed 2 | Mean abs. log error |
+|---|---|---|---|---|
+| Classical grid MSM, lag 0.5 | 0.89 | 1.07 | 0.92 | 0.09 |
+| Classical grid MSM, lag 0.1 | 0.85 | 0.77 | 0.81 | 0.21 |
+| Monolithic lag-conditioned emulator, rolled out 20 x 0.5 | 1.01 | 1.23 | 1.08 | 0.10 |
+| Rate-matrix layer, likelihood, K=3 | 0.81 | 0.97 | 0.85 | 0.13 |
+| Rate-matrix layer, likelihood, K=6 | 0.48 | 0.48 | 0.46 | 0.74 |
+| Rate-matrix layer, likelihood, K=12 | 0.25 | 0.26 | 0.27 | 1.35 |
+| Same, K=6, trained on lag 0.5 only | 0.48 | 0.50 | 0.50 | 0.71 |
+| Variational layer, K=3, read at lag 0.1 | 1.02 | 0.93 | 0.97 | 0.04 |
+| Variational layer, K=6, read at lag 0.1 | 1.06 | 0.94 | 1.02 | 0.05 |
+| Variational layer, K=6, read at lag 0.5 | 0.91 | 1.10 | 0.94 | 0.09 |
+| Variational layer, K=12, read at lag 0.1 | 0.81 | 0.71 | 0.69 | 0.30 |
+
+- The likelihood-trained rate-matrix layer fails, and gets worse with more states. Sharing rates across lags did not help (0.48 with three lags against 0.50 with one).
+- The same states trained with a variational score recover the slow timescale to about 5%, from lag-0.1 data, with 3 or 6 states. At lag 0.1 this is better than the 120-cell classical estimate (0.77 to 0.85).
+- With 12 states the variational layer degrades (0.69 to 0.81 at lag 0.1). Not investigated.
+- A monolithic lag-conditioned emulator rolled out from short steps is at 1.01 to 1.23 here; it is not far off in this toy.
+
+Prior art: the per-system version of this layer (soft states, reversible matrix, likelihood or variational training) is Mardt et al., "Deep learning Markov and Koopman models with physical constraints" (MSML 2020), and VAMPnets (2018). The rate-matrix form across lags was not found in that line of work in a title-and-summary search.
+
 ## Caveats
 
 - 2D toys with tiny emulators; nothing here is a protein result.
