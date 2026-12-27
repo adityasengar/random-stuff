@@ -9,7 +9,9 @@ Training data: bursts of n steps, as in Exp 12. Three ways to train:
            2025): the bootstrapped branch draws an intermediate point z_s by running the slowly
            updated flow from noise to time s at the last frame, and regresses onto that flow's velocity
 
-Constant learning rate; the slowly updated model is evaluated at three checkpoints.
+Constant learning rate; the slowly updated model is evaluated at three checkpoints (ODE_EVAL Euler
+steps), and the final model also at 8, 20, 50 and 100 steps. ODE_TRAIN sets the Euler steps used to
+draw bootstrapped targets (env; default 8).
 Values are estimate / MD reference.
 Usage: [POT=.. TAG=..] python exp13_flow_geometric_horizon.py mode gamma n seed
 """
@@ -26,7 +28,8 @@ from ghm_common import xe_t, eval_eigs, ratio_mu, make_bursts, geometric_pairs, 
 torch.set_num_threads(1)
 MODE, G, N, SEED = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 STEPS = int(os.environ.get("STEPS", 100_000))
-BS, ODE_TRAIN, ODE_EVAL = 1024, 8, 20
+BS = 1024
+ODE_TRAIN, ODE_EVAL = int(os.environ.get("ODE_TRAIN", 8)), int(os.environ.get("ODE_EVAL", 20))   # Euler steps
 
 
 class AbsFlow(nn.Module):
@@ -55,7 +58,8 @@ class AbsFlow(nn.Module):
 torch.manual_seed(SEED)
 m = AbsFlow(); tgt = copy.deepcopy(m)
 opt = torch.optim.Adam(m.parameters(), lr=5e-4)
-row = dict(pot=POT + TAG, mode=MODE, gamma=G, n=N, seed=SEED, steps=STEPS, checkpoints={})
+row = dict(pot=POT + TAG, mode=MODE, gamma=G, n=N, seed=SEED, steps=STEPS, ode_train=ODE_TRAIN,
+           ode_eval=ODE_EVAL, checkpoints={})
 if MODE == "direct":
     xs, ys = geometric_pairs(G, TRANS, np.random.default_rng(1000 + SEED))
     xs, ys = torch.as_tensor(xs), torch.as_tensor(ys)
@@ -89,6 +93,10 @@ for step in range(1, STEPS + 1):
     if step in (STEPS // 4, STEPS // 2, STEPS):
         row["checkpoints"][str(step)] = ratio_mu(eval_eigs(chunked(tgt.sample, xe_t)), G)
 
+# the read-out depends on the number of Euler steps used to sample; report the final model at several
+row["final_by_ode_steps"] = {str(k): ratio_mu(eval_eigs(chunked(lambda z, k=k: tgt.sample(z, k), xe_t)), G)
+                             for k in (8, 20, 50, 100)}
+sfx = "" if ODE_TRAIN == 8 else f"_ode{ODE_TRAIN}"
 os.makedirs("exp13_runs", exist_ok=True)
-json.dump(row, open(f"exp13_runs/{POT}{TAG}_{MODE}_g{G}_n{N}_s{SEED}.json", "w"), indent=1)
+json.dump(row, open(f"exp13_runs/{POT}{TAG}_{MODE}_g{G}_n{N}_s{SEED}{sfx}.json", "w"), indent=1)
 print(json.dumps(row), flush=True)

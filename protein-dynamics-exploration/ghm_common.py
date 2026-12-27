@@ -17,7 +17,10 @@ F, W, _ = ref.shape
 n = NX * NY
 _rng0 = np.random.default_rng(0)
 xe = ref[_rng0.integers(0, F, 300_000), _rng0.integers(0, W, 300_000)]
-a_e = assign(xe); keep = np.bincount(a_e, minlength=n) > 10
+a_e = assign(xe)
+# Every visited cell is kept. A threshold of 10 starts (used in Exp 12 to 14 as first run) drops the
+# barrier cells at the high barrier and biases the read-out there (audit finding).
+keep = np.bincount(a_e, minlength=n) > 0
 xe_t = torch.as_tensor(xe)
 
 
@@ -41,12 +44,13 @@ def ratio_mu(mu, g):
     return ratio_lam(mu / ((1 - g) + g * mu))
 
 
-def make_bursts(seed, n_steps, trans=None):
+def make_bursts(seed, n_steps, trans=None, return_index=False):
     """Bursts of n_steps steps, trans transitions in total; same draws as Exp 12 for a given seed."""
     rng = np.random.default_rng(1000 + seed)
     B = (trans or TRANS) // n_steps
     f0 = rng.integers(0, F - n_steps, B); w0 = rng.integers(0, W, B)
-    return ref[f0[:, None] + np.arange(n_steps + 1)[None], w0[:, None]]
+    out = ref[f0[:, None] + np.arange(n_steps + 1)[None], w0[:, None]]
+    return (out, f0, w0) if return_index else out
 
 
 def geometric_pairs(g, size, rng, max_k=2500):

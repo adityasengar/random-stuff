@@ -2,11 +2,13 @@
 
 Toy experiments to choose a research direction. All use the same test bed:
 
-- **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 time units, second about 2.2).
+- **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 to 92 time units depending on the read-out lag, second about 2.2; Exp 10 onward uses 92).
 - **"Emulator"**: a small neural network trained to sample `x(t + lag)` given `x(t)`. Two classes: a mixture-density network and a flow-matching model.
 - **Kinetics**: implied timescales from a grid Markov state model, same grid and lag for MD and emulator. "Ratio" means emulator timescale divided by MD timescale; 1.0 is correct.
 
 Run `make_reference.py` first, then any experiment. Variants: `BETA=4 TAG=_hb` (high barrier), `POT=two_slow TAG=_2s` (two slow processes). Reference data files are not committed; regenerate them.
+
+**Audit.** Experiments 9 to 15 were audited by three independent reviews; several comparisons were wrong and have been corrected in place. See the Audit section at the end.
 
 **Correction.** An earlier version of Experiments 4, 5 and 6 dropped rarely visited grid cells too aggressively. That removed the barrier region and inflated the reference timescale (184 instead of 89 in Experiment 4). All numbers below are from reruns with the fix. The conclusions of those three experiments did not change; the numbers did.
 
@@ -140,24 +142,26 @@ This is my reimplementation of the training recipe in a 2D toy, not the authors'
 | Classical fine-grid MSM | 1.00, 1.00, 1.09, 1.01 | 1.01, 0.99, 1.03, 0.97 | 0.02 / 0.02 |
 | Monolithic mixture-density | 0.90, 0.90, 0.94, 0.92 | 0.96, 0.94, 0.98, 0.93 | 0.09 / 0.05 |
 | Monolithic flow-matching | 1.37, 1.47, 1.49, 1.37 | 1.33, 1.31, 1.41, 1.29 | 0.36 / 0.29 |
-| Layer: lookup on 100 states + mixture-density generator | 0.93, 0.92, 1.00, 0.95 | 0.98, 0.95, 1.00, 0.94 | 0.05 / 0.04 |
+| Layer: lookup on 100 states + mixture-density generator | 0.93, 0.92, 1.00, 0.95 | 0.98, 0.95, 1.00, 0.94 | 0.05 / 0.03 |
 | Layer: neural head on 10 states + mixture-density generator | 0.95, 0.97, 1.00, 0.97 | 0.99, 0.96, 1.01, 0.93 | 0.03 / 0.03 |
 | Layer: neural head on 10 states + flow-matching generator | 0.95, 0.98, 1.02, 0.98 | 0.99, 0.98, 1.03, 0.96 | 0.03 / 0.03 |
 
-Long rollouts: the factorised mixture-density model stays at 0.94 to 1.01 on the slow timescale; the factorised flow model drifts to 1.02 to 1.11; the monolithic flow model drifts to 1.51 to 1.70.
+Long rollouts: the factorised mixture-density model stays at 0.94 to 1.01 on the slow timescale; the factorised flow model drifts to 1.02 to 1.11; the monolithic flow model drifts to 1.51 to 1.70. The second timescale drifts too, to 0.90 (factorised mixture-density, one seed) and 1.11 (factorised flow, one seed).
 
 Control demo: the lookup layer was tilted so that its own slow timescale should change by a chosen factor, and the emulator's output was then measured.
 
 | Requested change | Predicted (slow / second) | Measured, four seeds (slow) | Measured (second) |
 |---|---|---|---|
-| x1.5 | 1.50 / 1.06 | 1.41, 1.43, 1.44, 1.41 | 1.05 to 1.06 |
+| x1.5 | 1.50 / 1.05 | 1.41, 1.43, 1.44, 1.41 | 1.05 to 1.06 |
 | x0.67 | 0.67 / 0.90 | 0.68, 0.69, 0.70, 0.70 | 0.90 to 0.92 |
 
-- With the kinetic layer, both generator classes land within about 3% on both timescales, close to the classical estimate. The dependence on generator class seen in Exp 4 and 7 mostly disappears for single steps.
+- With the kinetic layer, both generator classes have a mean absolute log error of about 3% on both timescales, close to the classical estimate. Single runs are off by up to 5% (slow) and 7% (second). The dependence on generator class seen in Exp 4 and 7 mostly disappears for single steps.
 - Editing the layer changes the emulator's kinetics roughly as predicted, with a shortfall of 4 to 6% on the slow-down.
 - The classical estimate is still at least as accurate. The factorised emulator only earns its keep where no per-system state model exists (unseen proteins), which this toy cannot test.
 
-Prior art for this design: Deep Generative MSMs (Wu et al., NeurIPS 2018) for single systems, and ProtWorld (arXiv 2612.18259, Dec 2026) for a transferable version with learned state codes, a policy over future codes and a conditional flow-matching generator.
+Audit notes: the factorised models got two trainings of 6,000 steps (layer and generator) against one for the monolithic models, and the lookup variant contains a classical 100-state model. Flow models here are sampled with 10 Euler steps; Exp 13 shows that too few steps alone makes a flow model read slow, so the monolithic flow row (1.37 to 1.49) is probably an integration artefact and was not rerun. Seed 3 was rerun separately after a crash and merged into the result file.
+
+Prior art: the closest design is ProtWorld (arXiv 2612.18259, Dec 2026): learned state codes, a policy over future codes and a conditional flow-matching generator, shared across proteins within one dataset, presented for steering and without a kinetics evaluation. Related: Deep Generative MSMs (Wu et al., NeurIPS 2018), where the generator lands from the state alone, and MarS-FM, which generates between states of a per-protein Markov state model.
 
 ## Exp 10: kinetic layer trained on short lags, tested on a long timescale
 
@@ -182,12 +186,14 @@ Two versions of the layer share the same state network `chi(x)` (soft membership
 | Variational layer, K=6, read at lag 0.5 | 0.91 | 1.10 | 0.94 | 0.09 |
 | Variational layer, K=12, read at lag 0.1 | 0.81 | 0.71 | 0.69 | 0.30 |
 
-- The likelihood-trained rate-matrix layer fails, and gets worse with more states. Sharing rates across lags did not help (0.48 with three lags against 0.50 with one).
-- The same states trained with a variational score recover the slow timescale to about 5%, from lag-0.1 data, with 3 or 6 states. At lag 0.1 this is better than the 120-cell classical estimate (0.77 to 0.85).
+- The likelihood-trained rate-matrix layer fails with 6 or 12 states and gets worse with more states. With 3 states (0.81, 0.97, 0.85) it is comparable to the classical estimates. Sharing rates across lags did not improve on the longest lag alone (0.48 with three lags against 0.50 with lag 0.5 only).
+- The same states trained with a variational score on lags 0.1, 0.2 and 0.5 give 0.93 to 1.06 when read at lag 0.1, with 3 or 6 states. At lag 0.1 this is better than the 120-cell classical estimate (0.77 to 0.85) on all three seeds. Two limits: the read-out is on the training pairs, and the sampling noise of these data sets is about 10% (the layer read at lag 0.5 follows the classical lag-0.5 estimate seed for seed), so "5%" is at the noise floor.
 - With 12 states the variational layer degrades (0.69 to 0.81 at lag 0.1). Not investigated.
 - A monolithic lag-conditioned emulator rolled out from short steps is at 1.01 to 1.23 here; it is not far off in this toy.
 
-Prior art: the per-system version of this layer (soft states, reversible matrix, likelihood or variational training) is Mardt et al., "Deep learning Markov and Koopman models with physical constraints" (MSML 2020), and VAMPnets (2018). The rate-matrix form across lags was not found in that line of work in a title-and-summary search.
+Read-out note: the classical lag-0.1 row carries the grid's own short-lag error (MD itself reads 0.83 at lag 0.1 on this grid), while the rolled-out emulator is read at lag 10. The rolled-out emulator row used an unseeded random draw and is not exactly reproducible.
+
+Prior art: soft states with a variational score are VAMPnets (2018); adding a reversible matrix is Mardt et al., "Deep learning Markov and Koopman models with physical constraints" (MSML 2020; training objective not checked in the paper). Fitting a reversible rate matrix by maximum likelihood from lagged counts on fixed states is McGibbon and Pande (2015). A neural state assignment combined with a rate matrix fitted across lags was not found in a title-and-summary search.
 
 ## Ideas from other next-step-prediction fields
 
@@ -195,12 +201,12 @@ Title-and-summary search of weather, climate, video, world-model and reinforceme
 
 | Source field | Idea | Examples | Status in molecular dynamics |
 |---|---|---|---|
-| Reinforcement learning | Predict the state after a random, geometrically distributed horizon; train by bootstrapping from one-step data | gamma-models (2020), Temporal Difference Flows (2025), TD-Drift (2026) | Not found. Kolmogorov-Chapman Maps bootstrap across lags, but from the equations of motion, not from data. Tested in Exp 11 |
-| Climate | A stable low-dimensional model of slow aggregates drives the high-dimensional emulator | CasEm (2026), Cohesion (2025) | Same pattern as the kinetic layer (Exp 9); ProtWorld, Deep Generative MSMs |
-| Chaotic-system emulation | Train or correct rollouts so long-run statistics are preserved | DySLIM (2024), Thermalizer (2025) | Partly: Boltzmann priors for ITO cover the equilibrium distribution; nothing found for timescales |
-| Video | Let the model choose when to predict: jump to the next predictable frame | Time-agnostic prediction (2019), Adaptive skip intervals (2018), SUNTA (2026) | Not found (emulator that outputs waiting time and next basin) |
-| Weather | Train one-pass ensemble generators with proper scoring rules instead of diffusion | CRPS-LAM (2025), scoring-rule diffusion (2026) | Energy distance was used in Deep Generative MSMs (2018); not checked for recent emulators |
-| Weather | Assimilate sparse observations into generated trajectories | Score-based data assimilation (2023), CRPS-Var (2026) | Not found for time-resolved experiments |
+| Reinforcement learning | Predict the state after a random, geometrically distributed horizon; train by bootstrapping from one-step data | gamma-models (2020), Temporal Difference Flows (2025), TD-Drift (2026) | Not found as a generative emulator. The parts exist: n-step targets for these models (Wiltzer et al., ICML 2024); temporal-difference learning of committors and passage times from short MD trajectories (Strahan et al. 2023; Cheng and Weare, NeurIPS 2024); resolvent learning on alanine dipeptide (Kostic et al., ICML 2025); Kolmogorov-Chapman Maps (Nov 2026) bootstrap across lags from unordered samples plus the known force field (abstract only seen). Tested in Exp 11 to 13 |
+| Climate | A stable low-dimensional model of slow aggregates drives the high-dimensional emulator | CasEm (2026), Cohesion (2025) | Loosely the same pattern as the kinetic layer (Exp 9); ProtWorld, Deep Generative MSMs. CasEm uses hand-chosen aggregates and includes an alanine dipeptide test |
+| Chaotic-system emulation | Train or correct rollouts so long-run statistics are preserved | DySLIM (2024), Thermalizer (2025) | Partly: Boltzmann priors for ITO cover the equilibrium distribution and fit dynamic observables by interpolation; no emulator trained to preserve timescales was found |
+| Video | Let the model choose when to predict: jump to the next predictable frame | Time-agnostic prediction (2019), Adaptive skip intervals (2018); SUNTA (2026) is related but chunks video by surprise | Not found as a learned generative emulator. The counting version is classical core-set / milestoning rate estimation, tested in Exp 15 |
+| Weather | Train one-pass ensemble generators with proper scoring rules instead of diffusion | CRPS-LAM (2025), a one-step scoring-rule forecaster (2026) | Energy distance was used in Deep Generative MSMs (2018); no recent scoring-rule MD emulator found. Tested in Exp 14 |
+| Weather | Assimilate sparse observations into generated trajectories | Score-based data assimilation (2023), CRPS-Var (2026) | Not found for generative emulators. Non-generative use of time-resolved data is established (dynamic augmented Markov models, time-resolved scattering reweighting, Maximum Caliber) |
 
 ## Exp 11: geometric-horizon emulator trained by bootstrapping
 
@@ -215,66 +221,118 @@ Three-well system. Only one-step pairs at lag 0.1 are used (100k pairs, three se
 | Bootstrapped, gamma 0.99, 80k steps | 1.11 | 1.24 | not run |
 | Same model trained directly on long-trajectory pairs, gamma 0.99 | 0.99 | 0.98 | 0.99 |
 
-- Trained directly on long-horizon data, the geometric-horizon model gives the most consistent slow timescale of any emulator in this folder.
+- Trained directly on long-horizon data, the geometric-horizon model gives 0.98 to 0.99. This row saw pairs up to 250 time units apart, the other rows only lag-0.1 pairs, so it shows the model class can represent the answer, not that it beats anything.
 - Bootstrapped from one-step pairs at a short horizon it looked better than the plain one-step emulator trained on the same pairs. **Correction (Exp 12):** most of that gap is a read-out artefact. Reading any model on the grid at lag 0.1 carries the grid's own error (MD itself reads 0.83 that way); rolled out and read at lag 10 the plain emulator gives 0.88 to 0.95.
-- Bootstrapped at a long horizon it is not stable: the answer moves from about 0.5 to about 1.2 with training length. Not converged, and no stabilisation was tried.
+- Bootstrapped at a long horizon the answer moves from about 0.5 to about 1.2 with training length. Exp 12 reruns with a constant learning rate rise steadily to about 1.0, so this is slow convergence plus a schedule effect, not shown instability.
+- Audit notes: the first two rows are lag-0.1 read-outs and carry the short-lag grid error. The gamma 0.9 row was not reproduced: the Exp 12 reruns of that setting (`exp12_runs/three_g0.9_n1_s*`) end at 0.92, 0.85, 0.93, and with 10-step bursts at 1.06, 1.00, 1.00.
 - Read-out check on true geometric-horizon data: 0.95 (gamma 0.9) and 0.99 (gamma 0.99).
 
 ## Exp 12: multi-step targets for the bootstrapped geometric-horizon emulator
 
-Training data are bursts of n steps (step 0.1). For a source frame inside a burst, the target is a real later frame when the sampled horizon ends inside the burst, and otherwise a sample from the slowly updated model at the burst's last frame. Constant learning rate; the slowly updated model is evaluated at four checkpoints. Values are estimate / MD reference for the slow timescale. Per-run files are in `exp12_runs/`.
+Training data are bursts of n steps (step 0.1). For a source frame inside a burst, the target is a real later frame when the sampled horizon ends inside the burst, and otherwise a sample from the slowly updated model at the burst's last frame. This n-step target is not new: it is the one in Wiltzer et al., "A Distributional Analogue to the Successor Representation" (ICML 2024), who also report that it stabilises long horizons. Constant learning rate; the slowly updated model is evaluated at four checkpoints. Values are estimate / MD reference for the slow timescale. Per-run files are in `exp12_runs/` and `exp12c_runs/`.
 
-Read-out note: MD read on the same grid gives 0.83 at lag 0.1 and 0.99 at lag 10, so every model is compared at a long read-out (rolled out to 100 steps, or through the geometric horizon).
+**This section was rewritten after an audit.** The first version compared the geometric-horizon model against handicapped baselines and concluded it was the most accurate entry at the high barrier. Three things were wrong:
 
-**Three-well (reference 92), 200k transitions, mean horizon 100 steps (gamma 0.99), three seeds**
+1. The classical baseline used only the first and last frame of each burst, and dropped cells with fewer than five starts. The corrected row uses every pair of frames 10 steps apart inside the same bursts (`exp12c_classical_allpairs.py`).
+2. On the two easy systems the emulator baselines were trained for 30k steps against 100k for the geometric-horizon model, and the multi-lag emulator almost never saw its longest lag (probability 1/n^2). The corrected rows use 100k steps and lags drawn uniformly (`exp12b_rollout_baseline.py` with `BASE_STEPS=100000 LAG_UNIFORM=1`).
+3. At the high barrier the read-out dropped rarely visited cells, including the barrier, which biases different read-outs by different amounts (table below).
+
+Read-out note: MD read on the same grid gives 0.83 at lag 0.1 and 0.99 at lag 10, so models are compared at a long read-out (rolled out to 100 steps, or through the geometric horizon). The classical row is read at lag 1 time unit, where MD reads 0.97.
+
+**Three-well (reference 92), 200k transitions, mean horizon 100 steps (gamma 0.99), seeds 0, 1, 2**
 
 | Model | 1-step data | 10-step bursts | 50-step bursts |
 |---|---|---|---|
-| Classical grid MSM at the longest lag in the burst | 0.71, 0.77, 0.88 | 1.03, 1.10, 1.06 | 1.54, 1.13, 1.16 |
-| One-step emulator, rolled out 100 steps | 0.88, 0.95, 0.93 | 1.04, 0.93, 0.99 | not run |
-| Multi-lag emulator, rolled out in steps of the burst length | n/a | 1.14, 1.07, 1.09 | not run |
+| Classical grid model, all pairs 10 steps apart | not possible (lag-1 read: 0.71, 0.77, 0.88) | 1.00, 1.04, 1.02 | 1.18, 0.96, 1.03 |
+| One-step emulator, rolled out 100 steps | 0.88, 0.95, 0.93 (30k steps) | 1.08, 0.97, 1.01 | 1.10, 0.94, 0.94 |
+| Multi-lag emulator, rolled out to 100 steps | n/a | 0.96, 0.93, 0.98 | 1.22, 0.95, 0.97 |
 | Geometric-horizon, final checkpoint | 1.02, 0.89, 0.99 | 1.02, 1.04, 1.04 | 1.15, 0.97, 0.99 |
+| MD itself through the same read-outs | 0.99 (lag 100), 0.99 (geometric) | same | same |
 
-Convergence of the geometric-horizon model over the four checkpoints (seed 0): 1-step data 0.35, 0.54, 0.91, 1.02; 10-step bursts 1.01, 0.96, 1.00, 1.02; 50-step bursts 1.09, 1.12, 1.14, 1.15. A run three times longer on 10-step bursts (another data draw) gave 0.98, 1.02, 1.06, 1.06, where the classical and multi-lag estimates from the same bursts read 1.22 and 1.27 (not rolled out).
+First-version numbers for comparison: classical from end points 0.71, 0.77, 0.88 / 1.03, 1.10, 1.06 / 1.54, 1.13, 1.16; one-step emulator at 30k steps on 10-step bursts 1.04, 0.93, 0.99; multi-lag emulator at 30k steps with skewed lags 1.14, 1.07, 1.09.
 
-**Two-slow-process system (reference 29.2 / 5.41), gamma 0.99, slow / second, three seeds**
+Checkpoints of the geometric-horizon model at 12.5k, 25k, 50k and 100k steps:
+
+| Data | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| 1-step data | 0.35, 0.54, 0.91, 1.02 | 0.38, 0.54, 0.74, 0.89 | 0.31, 0.46, 0.79, 0.99 |
+| 10-step bursts | 1.01, 0.96, 1.00, 1.02 | 0.96, 0.96, 0.94, 1.04 | 0.92, 0.93, 0.99, 1.04 |
+| 50-step bursts | 1.09, 1.12, 1.14, 1.15 | 0.95, 0.92, 0.93, 0.97 | 0.94, 0.96, 0.98, 0.99 |
+
+A run three times longer on 10-step bursts (one run, another data draw) gave 0.98, 1.02, 1.06, 1.06. With a mean horizon of 10 steps (gamma 0.9) the final values are 0.92, 0.85, 0.93 with 1-step data and 1.06, 1.00, 1.00 with 10-step bursts.
+
+**Two-slow-process system (reference 29.2 / 5.41), gamma 0.99, slow / second, seeds 0, 1, 2**
 
 | Model | 10-step bursts | 50-step bursts |
 |---|---|---|
-| Classical grid MSM at lag n | 1.14/1.01, 1.06/1.05, 1.00/1.01 | 1.12/1.04, 1.11/1.04, 1.07/0.98 |
-| Multi-lag emulator read at lag n | 1.09/1.00, 1.06/1.06, 0.97/0.98 | 1.08/1.07, 1.09/1.10, 1.03/1.12 |
+| Classical grid model, all pairs 10 steps apart | 1.12/1.01, 1.05/1.04, 0.99/1.01 | 1.00/1.00, 1.03/0.97, 0.97/1.00 |
+| One-step emulator, rolled out 100 steps | 1.08/1.03, 1.03/1.04, 0.98/1.01 | 0.97/1.03, 0.98/0.99, 1.00/1.00 |
+| Multi-lag emulator, rolled out to 100 steps | 1.14/1.01, 1.05/1.04, 0.99/1.03 | 1.06/1.04, 1.03/1.05, 1.00/1.01 |
 | Geometric-horizon, final checkpoint | 1.14/1.06, 1.07/0.98, 0.93/0.99 | 1.01/1.03, 0.97/1.05, 1.02/1.00 |
+| MD itself read at lag 100 | 1.04/1.02 | same |
 
-**High barrier (BETA=4, reference about 4600 with roughly 6% uncertainty; MD on the evaluation set reads 1.12), 4M transitions, two seeds**
+**High barrier (BETA=4): no valid ranking**
+
+First-version numbers, kept for the record (4M transitions, seeds 0 and 1, divided by 4600):
 
 | Model | 10-step bursts | 50-step bursts |
 |---|---|---|
-| Classical grid MSM at lag n | 0.88, 0.94 | 1.34, 1.46 |
-| One-step emulator, rolled out 100 steps | 0.56, 0.71 | not run |
-| Multi-lag emulator, rolled out to 100 steps | 1.07, 1.17 | 1.16, 1.83 |
-| Geometric-horizon, mean horizon 100 steps | 0.89, 0.77 (checkpoints swing 0.9 to 1.45) | not run |
-| Geometric-horizon, mean horizon 1000 steps | 0.86, 0.73 (still rising) | 1.06, 1.04 |
+| Classical, end points only | 0.88, 0.94 | 1.34, 1.46 |
+| Classical, all pairs 10 steps apart (added) | 0.84, 0.92 | 0.91, 1.11 |
+| One-step emulator, rolled out 100 steps (100k training steps) | 0.56, 0.71 | not run |
+| Multi-lag emulator, rolled out to 100 steps (100k training steps, skewed lags) | 1.07, 1.17 | 1.16, 1.83 |
+| Geometric-horizon, mean horizon 100 steps | 0.89, 0.77 | not run |
+| Geometric-horizon, mean horizon 1000 steps | 0.86, 0.73 | 1.06, 1.04 |
 
-- Multi-step targets fix the instability seen in Exp 11: with bursts of 10 or more steps the estimate is at its final value from the first or second checkpoint and does not drift in a longer run.
-- On the two easy systems the geometric-horizon model is as accurate as the best baseline, not clearly better. Everything that sees more than one step is within about 10%.
-- At the high barrier the one-step emulator rolled out is 1.4 to 1.8 times too fast. The geometric-horizon model with 50-step bursts and a long horizon is the most accurate entry (1.04 to 1.06). A multi-lag emulator on 10-step bursts is close (1.07, 1.17) but erratic on 50-step bursts (1.16, 1.83).
-- The geometric-horizon model with 10-step bursts is noisy or unconverged at the high barrier. It needs bursts that are not much shorter than a tenth of its horizon, or longer training.
-- A geometric-horizon sample costs one model call; the rolled-out baselines need 2 to 100.
-- Two seeds at the high barrier, three elsewhere; one small mixture-density model; no tuning.
-- The high-barrier training sets contain only about 20 to 45 complete crossings (counted in Exp 15), so differences of 10 to 20% between methods there are within data noise. The one-step emulator being 1.4 to 1.8 times too fast is larger than that.
+Checkpoints of the geometric-horizon runs: mean horizon 100, 10-step bursts 0.24, 0.95, 1.45, 0.89; 0.25, 0.88, 1.11, 0.77; mean horizon 1000, 10-step bursts 0.09, 0.15, 0.31, 0.86; 0.11, 0.17, 0.32, 0.73; mean horizon 1000, 50-step bursts 0.40, 1.05, 1.07, 1.06; 0.46, 1.03, 1.19, 1.04.
+
+Why these cannot be ranked:
+
+- The read-out mask keeps 43 of 92 visited cells at this barrier. MD itself, on all 12M reference frames, divided by 4600:
+
+| Read-out | All cells | With the mask used above |
+|---|---|---|
+| Lag 10 steps | 0.94 | 1.47 |
+| Lag 100 steps (rolled-out rows) | 0.97 | 1.06 |
+| Geometric, mean horizon 100 (two independent estimates) | 0.94, 0.97 | 1.01, 1.05 |
+| Geometric, mean horizon 1000 (auditor's estimate) | 0.95 | 0.96 |
+
+  So the rolled-out rows are inflated by about 9%, the mean-horizon-100 rows by about 7%, and the mean-horizon-1000 rows by about 1%. The reference of 4600 is itself 3 to 6% above the all-cell values.
+- The whole reference holds about 130 to 140 well-to-well crossings, and each 4M-transition training set about 20 complete ones inside its bursts (Exp 15 counts). The two seeds share roughly 30% of their frames. The all-pairs classical estimate moves by 20% between seeds.
+- The mean horizon and burst length of the best geometric-horizon entry were picked after three other settings on the same seeds gave 0.73 to 0.89.
+
+What survives at the high barrier: the one-step emulator rolled out 100 steps reads 0.56 and 0.71 where MD reads 1.06 to 1.12 through the same masked read-out, so it relaxes 1.5 to 2 times too fast. It had the same 100k training steps as the geometric-horizon model. Two seeds.
+
+**Conclusions**
+
+- On the two easy systems every properly built method agrees with every other to within the data noise of about 10%: classical all-pairs, one-step rollout, multi-lag rollout and geometric-horizon. On three-well 50-step bursts all four follow the same seed pattern (high on seed 0, near 1 on seeds 1 and 2). The geometric-horizon model is not more accurate than the baselines, including a plain classical model.
+- Multi-step targets speed up convergence: with 10-step bursts the estimate is within about 10% from the first checkpoint, against the last checkpoint with 1-step data. Between checkpoints it still moves by 5 to 10%. One-step bootstrapping was slow here, not unstable.
+- A long-horizon sample from the mixture-density geometric-horizon model costs one model call. The horizon is random, so it is not a fixed-lag sample or a trajectory; a multi-lag emulator at lag n is also one call. Training costs more per step (an extra sample from the slowly updated model).
+- The high-barrier question (does a long horizon help where rollouts fail?) is open. It needs a longer reference, independent training sets, an unmasked read-out and at least five seeds.
+- Run settings (`BASE_STEPS`, `TRANS`, `TREF`) were not stored in the first-version result files; the high-barrier runs used `BASE_STEPS=100000 TRANS=4000000 TREF=4600`. High-barrier files also contain 21739 for some lag-1 read-outs; that is a clipping sentinel for a disconnected count matrix, not a result.
 
 ## Exp 13: geometric-horizon emulator in flow-matching form
 
-Three-well, 10-step bursts, 200k transitions, mean horizon 100 steps, 60k training steps, two seeds. Values at the three checkpoints (estimate / 92). Per-run files in `exp13_runs/`.
+Three-well, 10-step bursts, 200k transitions, mean horizon 100 steps, 60k training steps, two seeds. Values are estimate / 92. Per-run files in `exp13_runs/`.
 
-| Training | Seed 0 | Seed 1 |
-|---|---|---|
-| Direct, on true long-horizon pairs (needs long trajectories) | 1.08, 1.06, 1.08 | 1.15, 1.10, 1.08 |
-| Bootstrapped, target = finished sample of the slowly updated model | 9.22, 9.30, 8.37 | 7.97, 8.08, 8.68 |
-| Bootstrapped, target = velocity field of the slowly updated model (TD2) | 0.94, 1.05, 1.05 | 0.91, 1.03, 1.09 |
+A flow model is sampled by integrating its velocity field in a number of Euler steps. That number turned out to matter twice: for reading the model, and for drawing bootstrapped targets during training.
 
-- Bootstrapping the velocity field works and matches the direct model. Bootstrapping finished samples fails by a factor of about 9.
-- The flow model sits about 5 to 9% slow even when trained directly, in line with the slow bias of flow emulators in Exp 4, 7 and 9.
+**Final model, read with different numbers of Euler steps (seed 0, seed 1)**
+
+| Training | 8 steps | 20 steps | 50 steps | 100 steps |
+|---|---|---|---|---|
+| Direct, on true long-horizon pairs (needs long trajectories) | 1.36, 1.35 | 1.08, 1.08 | 1.00, 0.99 | 0.96, 0.97 |
+| Bootstrapped, target = velocity field of the slowly updated model (TD2), points placed with 8 steps | 1.32, 1.36 | 1.04, 1.07 | 0.97, 1.00 | 0.93, 0.95 |
+| Bootstrapped, target = finished sample drawn with 8 steps | not read | 8.37, 8.68 | not read | not read |
+| Bootstrapped, target = finished sample drawn with 40 steps | 3.48, 4.29 | 2.66, 3.16 | 2.42, 2.89 | 2.27, 2.74 |
+
+Checkpoints at 15k, 30k, 60k steps, read with 20 Euler steps: direct 1.08, 1.06, 1.08 and 1.15, 1.10, 1.08; velocity bootstrapping 0.94, 1.04, 1.05 and 0.91, 1.03, 1.08; sample bootstrapping with 8 steps 9.22, 9.30, 8.37 and 7.97, 8.08, 8.68; with 40 steps 4.19, 2.94, 2.67 and 3.86, 2.56, 3.25.
+
+- Bootstrapping the velocity field tracks the directly trained model to within about 3% at every read-out, on two seeds and one setting. It is still rising slightly at the last checkpoint.
+- Bootstrapping finished samples is 2.3 to 2.7 times too slow even when the targets are drawn with 40 Euler steps. The factor of about 9 in the first write-up was mostly the coarse 8-step sampler: sample bootstrapping feeds the sampler's own error back into the targets, and at this setting 95% of targets are bootstrapped, which amplifies a small per-sample loss many times. Velocity bootstrapping does not feed integration error back.
+- The same sample bootstrapping works for the mixture-density model in Exp 12, which samples exactly. So the failure belongs to "finished samples from an approximate sampler", not to sample bootstrapping as such.
+- The read-out depends on the Euler steps: 1.35 with 8, 1.08 with 20, 0.96 with 100. The first write-up's "flow models sit 5 to 9% slow" was this artefact. The "flow emulators relax too slowly" findings in Exp 4, 7 and 9 used 10 to 20 Euler steps and are probably the same artefact; they were not rerun.
+- Read with 100 steps the flow models are 3 to 7% fast, where true geometric-horizon data read 0.99 through the same read-out.
 
 ## Exp 14: one-pass generator trained with the energy score
 
@@ -285,28 +343,54 @@ Same setting. Generator `y = x + net(x, noise)`, 8 samples per source. Per-run f
 | Direct, on true long-horizon pairs | 1.55, 1.37, 1.05 | 1.47, 1.24, 1.07 |
 | Bootstrapped on 10-step bursts | 2.86, 2.16, 2.40 | 2.18, 2.23, 1.86 |
 
-- Trained directly it reaches about 1.05, but slowly (1.5 at a quarter of training).
-- Bootstrapped it is about twice too slow and does not settle. Not usable as is.
+- Trained directly it reaches about 1.05 at the end of training but is still falling steeply (1.37 to 1.05 and 1.24 to 1.07 over the last two checkpoints), so it is not converged.
+- Bootstrapped it is about twice too slow (2.40, 1.86) and does not settle. This is the same amplification as in Exp 13: a generator that is 5 to 7% off when trained directly is expected to be about twice off when 95% of its targets are its own samples. Not usable as is; whether a converged generator would bootstrap well is untested.
+- Two seeds, one setting, batch 512.
 
 ## Exp 15: event-based jump model
 
-Kinetics by counting core-to-core events over time at risk, the best case for an event-based emulator (no network error). Cores are found from the training frames. Frames before a burst first touches a core take the label of their basin. Three seeds; slow timescale ratio (slow / second for the two-slow system). Per-run files in `exp15_runs/`.
+Kinetics by counting core-to-core events over time at risk (classical core-set / milestoning rate estimation), the best case for an event-based emulator (no network error). Cores are found from the training frames. Three seeds; slow timescale ratio (slow / second for the two-slow system). Per-run files in `exp15_runs/`; the first run, with the settings the audit corrected, is kept in `exp15_runs_first/`.
+
+Rows:
+
+- **Jump model, basin start label**: frames before a burst first touches a core take the label of the basin they sit in. This is what bursts alone allow.
+- **Jump model, true start label**: those frames take the last core actually visited, read from the long trajectory the burst was cut from. A diagnostic, not available from bursts.
+- **Classical, all pairs**: grid model from every pair of frames 10 steps apart inside the same bursts (`exp12c_classical_allpairs.py`).
 
 | System | Model | 10-step bursts | 50-step bursts | 200-step bursts |
 |---|---|---|---|---|
-| Three-well | Jump model | 1.31, 1.32, 1.36 | 1.23, 1.02, 1.09 | 1.01, 0.99, 1.01 |
-| Three-well | Classical grid MSM at lag n | 1.03, 1.10, 1.06 | 1.54, 1.13, 1.16 | 1.12, 1.01, 1.19 |
-| Two-slow | Jump model | 1.57/1.61, 1.56/1.70, 1.54/1.60 | 1.14/1.20, 1.15/1.20, 1.08/1.21 | 1.06/1.17, 1.05/1.17, 1.09/1.13 |
-| Two-slow | Classical grid MSM at lag n | 1.14/1.01, 1.06/1.05, 1.00/1.01 | 1.12/1.04, 1.11/1.04, 1.07/0.98 | 1.16/2.51, 1.06/2.65, 1.14/2.84 |
-| High barrier | Jump model | 2.07, 2.29, 4.83 | 2.17, 2.07, 1.50 | 0.99, 1.55, 1.24 |
-| High barrier | Classical grid MSM at lag n | 0.88, 0.94, 1.41 | 1.34, 1.46, 1.10 | 1.03, 1.48, 1.28 |
+| Three-well | Jump model, basin start label | 1.31, 1.32, 1.36 | 1.23, 1.02, 1.09 | 1.01, 0.99, 1.01 |
+| Three-well | Jump model, true start label | 1.04, 0.96, 0.93 | 1.08, 0.99, 1.02 | 0.99, 0.98, 0.96 |
+| Three-well | Classical, all pairs | 1.00, 1.04, 1.02 | 1.18, 0.96, 1.03 | 0.98, 0.95, 1.00 |
+| Two-slow | Jump model, basin start label | 1.57/1.61, 1.56/1.70, 1.54/1.60 | 1.14/1.20, 1.15/1.20, 1.08/1.21 | 1.06/1.17, 1.05/1.17, 1.09/1.13 |
+| Two-slow | Jump model, true start label | 1.08/1.15, 1.00/1.19, 1.05/1.17 | 1.06/1.13, 1.06/1.13, 0.99/1.15 | 1.04/1.15, 1.03/1.16, 1.07/1.12 |
+| Two-slow | Classical, all pairs | 1.12/1.01, 1.05/1.04, 0.99/1.01 | 1.00/1.00, 1.03/0.97, 0.97/1.00 | 0.98/0.99, 1.03/1.01, 1.03/0.97 |
+| High barrier | Jump model, basin start label | 1.09, 1.28, 2.00 | 1.09, 1.33, 1.04 | 0.89, 1.21, 1.04 |
+| High barrier | Jump model, true start label | 0.75, 0.87, 1.36 | 1.02, 1.17, 0.93 | 0.87, 1.20, 1.02 |
+| High barrier | Classical, all pairs | 0.84, 0.92, 1.32 | 0.91, 1.11, 0.98 | 0.84, 1.21, 0.97 |
 
-- With bursts much longer than a crossing (200 steps) the jump model is the most accurate estimate of the slow timescale on the three-well system.
-- With short bursts it is 1.3 to 4.8 times too slow: crossings that do not complete inside a burst are not counted. Discarding the unlabeled start frames instead of using basin labels makes it worse (2.3 to 8.0 at 10 steps).
+- The jump model is not more accurate than a classical model built from all pairs in the same bursts. On the three-well system with 200-step bursts the two tie; on the two-slow system the jump model is worse, with the second timescale 12 to 17% slow even with true labels.
+- With short bursts and basin start labels it is 1.3 to 2.0 times too slow. The cause is the start label: a crossing already under way when the burst starts is assigned to the wrong side. With true start labels the 10-step three-well result is 0.93 to 1.04.
+- At the high barrier all three rows move together seed by seed (for example 0.89, 1.21, 1.04 against 0.84, 1.21, 0.97), so the spread there is data noise.
 - It needs state definitions, which is the part that does not transfer across proteins without a learned lens (ProtWorld).
+
+Audit corrections to the first run: (1) the classical row used only the first and last frame of each burst and dropped cells with fewer than five starts, which made it look worse (for example 1.12, 1.01, 1.19 on three-well 200-step bursts, and a meaningless 2.5 to 2.8 on the two-slow second timescale); (2) the core finder dropped peaks below 1e-3 of the maximum, which lost the third well at the high barrier and roughly doubled the error there (2.07, 2.29, 4.83 at 10 steps); the cut is now 1e-5, which finds a few spurious small cores on the three-well system without changing the slow timescale; (3) the first write-up said the slow bias came from crossings not completing inside a burst; those are handled by the time-at-risk denominator, and the start label is the cause.
 
 ## Caveats
 
 - 2D toys with tiny emulators; nothing here is a protein result.
-- Two to four seeds per setting; no error bars.
-- The estimators in Exp 2 and 6 and the loss in Exp 7 are first attempts, so a failure rules out that version, not the idea.
+- Two to four seeds per setting and no error bars. Some statements rest on one run (the long run in Exp 12). All seeds of a system draw their training bursts and evaluation starts from one reference data set, so they are not fully independent; at the high barrier they overlap by about 30%.
+- Sampling noise of the slow timescale is about 10% for the 100k to 200k transition sets and about 20% at the high barrier. Differences smaller than that between methods mean nothing.
+- Read-outs differ in bias. Short-lag grid read-outs are low (MD reads 0.83 at lag 0.1 on the three-well grid). Flow models read slower with fewer Euler steps (Exp 13). Dropping rarely visited cells biases high-barrier read-outs (Exp 12); `ghm_common.py` no longer drops cells, but the Exp 12 high-barrier files were made with the mask.
+- Settings were chosen after seeing results in several places (number of states in Exp 10, horizon and burst length at the high barrier in Exp 12).
+- The estimators in Exp 2 and 6, the loss in Exp 7, the likelihood layer in Exp 10, sample bootstrapping in Exp 13, the generator in Exp 14 and the labelling in Exp 15 are first attempts, so a failure rules out that version, not the idea.
+- Prior-work statements come from abstracts, summaries and a few full texts; the full text of Kolmogorov-Chapman Maps was not available.
+
+## Audit (three independent reviews of Exp 9 to 15)
+
+One review checked the code, one checked every table and claim against the result files, one checked novelty and the prior-work statements. Outcome:
+
+- **Code**: the n-step target, the eigenvalue mapping, velocity bootstrapping, the energy score and the rate estimator are implemented as specified (checked against an exact small Markov chain). Table entries match the result files.
+- **Wrong and now corrected**: handicapped classical and emulator baselines (Exp 12, 15); cell mask at the high barrier (Exp 12); too few Euler steps when sampling flow models (Exp 13, probably also Exp 4, 7, 9); a peak cut that lost a well (Exp 15); a wrong explanation of the jump model's bias (Exp 15); several over-strong sentences (Exp 9 to 11, 14).
+- **Novelty**: no generative geometric-horizon emulator for molecular dynamics was found. The method itself is a transfer of known parts: the model class (Janner et al. 2020), the n-step target (Wiltzer et al. 2024) and velocity bootstrapping (Farebrother et al. 2025). Closest in molecular dynamics: Kolmogorov-Chapman Maps (Nov 2026; bootstrapped consistency from unordered samples plus the force field), temporal-difference estimation of committors and passage times from short trajectories (Strahan et al. 2023; Cheng and Weare 2024), and resolvent learning (Kostic et al. 2025).
+- **Not rerun**: the high-barrier comparison; Exp 4, 7 and 9 with more Euler steps; Exp 10 with a held-out read-out; Exp 14 to convergence.

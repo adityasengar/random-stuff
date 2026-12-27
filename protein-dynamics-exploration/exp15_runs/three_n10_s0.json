@@ -13,6 +13,11 @@
   1.3128769851102309
  ],
  "events_basin": 167.0,
+ "jump_model_oracle": [
+  1.036698046129888
+ ],
+ "events_oracle": 217.0,
+ "peak_cut": 1e-05,
  "classical_grid_lag_n": [
   1.0268928159324984
  ]

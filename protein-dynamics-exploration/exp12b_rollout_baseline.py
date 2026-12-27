@@ -39,7 +39,9 @@ f0 = rng.integers(0, F - N, B); w0 = rng.integers(0, W, B)
 bursts = ref[f0[:, None] + np.arange(N + 1)[None], w0[:, None]]
 xa_t = torch.as_tensor(bursts[:, :-1].reshape(-1, 2)); ya_t = torch.as_tensor(bursts[:, 1:].reshape(-1, 2))
 LAGCOND_ONLY = os.environ.get("LAGCOND_ONLY") == "1"
-row = dict(pot=POT, n=N, seed=SEED)
+LAG_UNIFORM = os.environ.get("LAG_UNIFORM") == "1"       # audit control: every lag 1..n equally often
+OUT_TAG = os.environ.get("OUT_TAG", "")
+row = dict(pot=POT + TAG, n=N, seed=SEED, base_steps=BASE_STEPS, trans=TRANS, t_ref=T_REF.tolist(), lag_uniform=LAG_UNIFORM)
 if not LAGCOND_ONLY:
     torch.manual_seed(SEED)
     m1 = MDN(K=12); opt = torch.optim.Adam(m1.parameters(), lr=1e-3)
@@ -61,8 +63,12 @@ if N > 1:
     ml = LagMDN(); opt = torch.optim.Adam(ml.parameters(), lr=1e-3)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, BASE_STEPS)
     for _ in range(BASE_STEPS):
-        b = torch.randint(0, B, (BS,)); i = torch.randint(0, N, (BS,))
-        j = torch.minimum(i + 1 + (torch.rand(BS) * (N - i)).long(), torch.full_like(i, N))
+        b = torch.randint(0, B, (BS,))
+        if LAG_UNIFORM:
+            d = torch.randint(1, N + 1, (BS,)); i = (torch.rand(BS) * (N - d + 1)).long().clamp(max=N - 1); j = torch.minimum(i + d, torch.full_like(i, N))
+        else:                                                   # as in Exp 12: P(lag = n) is only 1/n^2
+            i = torch.randint(0, N, (BS,))
+            j = torch.minimum(i + 1 + (torch.rand(BS) * (N - i)).long(), torch.full_like(i, N))
         lt = torch.log((j - i).float() * FRAME)[:, None]
         loss = ml.nll(bt[b, i], lt, bt[b, j]); opt.zero_grad(); loss.backward(); opt.step(); sched.step()
     ltn = float(np.log(N * FRAME))
@@ -73,5 +79,5 @@ if N > 1:
         z = lstep(z)
     row["lag_conditioned_rollout_read_lag100"] = ratio(a_e, z.numpy(), ROLL)
 os.makedirs("exp12_runs", exist_ok=True)
-json.dump(row, open(f"exp12_runs/{'lagroll' if LAGCOND_ONLY else 'rollout'}_{POT}{TAG}_n{N}_s{SEED}.json", "w"), indent=1)
+json.dump(row, open(f"exp12_runs/{'lagroll' if LAGCOND_ONLY else 'rollout'}_{POT}{TAG}_n{N}_s{SEED}{OUT_TAG}.json", "w"), indent=1)
 print(json.dumps(row), flush=True)

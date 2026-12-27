@@ -3,16 +3,21 @@
  "n": 200,
  "seed": 2,
  "bursts": 20000,
- "n_cores": 2,
- "share_frames_in_cores": 0.5918880597014925,
+ "n_cores": 3,
+ "share_frames_in_cores": 0.5921477611940299,
  "jump_model_discard": [
-  1.312276144911727
+  1.0792902832452549
  ],
- "events_discard": 33.0,
+ "events_discard": 95.0,
  "jump_model_basin": [
-  1.2421207652128272
+  1.0400035157688987
  ],
- "events_basin": 35.0,
+ "events_basin": 99.0,
+ "jump_model_oracle": [
+  1.022070368510528
+ ],
+ "events_oracle": 101.0,
+ "peak_cut": 1e-05,
  "classical_grid_lag_n": [
   1.2750586130361763
  ]

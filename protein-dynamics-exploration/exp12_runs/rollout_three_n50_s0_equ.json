@@ -1,0 +1,26 @@
+{
+ "pot": "three",
+ "n": 50,
+ "seed": 0,
+ "base_steps": 100000,
+ "trans": 200000,
+ "t_ref": [
+  92.0
+ ],
+ "lag_uniform": true,
+ "emulator_read_lag1": [
+  0.8280152144559274
+ ],
+ "emulator_rollout_read_lag100": [
+  1.1027139483152342
+ ],
+ "md_read_lag1": [
+  0.8253253953877856
+ ],
+ "md_read_lag100": [
+  0.9861472557436722
+ ],
+ "lag_conditioned_rollout_read_lag100": [
+  1.2175265610813095
+ ]
+}
