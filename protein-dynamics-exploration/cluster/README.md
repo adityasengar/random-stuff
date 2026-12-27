@@ -58,3 +58,21 @@ different read-out.
 MDGen generates whole 10 ns windows jointly, so it is not a one-step emulator; the ratio also needs
 to be run on a step-by-step model (for example Timewarp or ITO-style models on the same peptides)
 before drawing a general conclusion.
+
+## Running the first few peptides on a Mac (untested)
+
+Not tried: these notes come from reading `sim_inference.py`, not from a run.
+
+- The pinned install (`torch==1.12.1+cu113`) is a Linux GPU build. On a Mac install a current `torch` instead, and skip
+  `pyEMMA` (only MDGen's own analysis scripts need it; `kinetics_ratio.py` does not).
+- `sim_inference.py` sends everything to an NVIDIA GPU in four places (`.cuda()` three times, `.to('cuda')` once). Replace
+  them with the Apple GPU, or with `cpu` if an operation is not supported there:
+
+  ```
+  sed -i '' -e "s/\.cuda()/.to(DEV)/g" -e "s/\.to('cuda')/.to(DEV)/" sim_inference.py
+  # then add near the imports:   DEV = 'mps' if torch.backends.mps.is_available() else 'cpu'
+  export PYTORCH_ENABLE_MPS_FALLBACK=1
+  ```
+- Do a handful of peptides, not all 100: download only their folders, and pass their names with `--pdb_id`.
+  Time one peptide with `--num_rollouts 1` first; the full setting is `--num_rollouts 10` (100 ns).
+- Five to ten peptides are enough for a first answer, because the script reports an interval and an MD-against-MD null per peptide.
