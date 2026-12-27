@@ -189,6 +189,37 @@ Two versions of the layer share the same state network `chi(x)` (soft membership
 
 Prior art: the per-system version of this layer (soft states, reversible matrix, likelihood or variational training) is Mardt et al., "Deep learning Markov and Koopman models with physical constraints" (MSML 2020), and VAMPnets (2018). The rate-matrix form across lags was not found in that line of work in a title-and-summary search.
 
+## Ideas from other next-step-prediction fields
+
+Title-and-summary search of weather, climate, video, world-model and reinforcement-learning work, with a check for each idea on whether it has reached molecular dynamics.
+
+| Source field | Idea | Examples | Status in molecular dynamics |
+|---|---|---|---|
+| Reinforcement learning | Predict the state after a random, geometrically distributed horizon; train by bootstrapping from one-step data | gamma-models (2020), Temporal Difference Flows (2025), TD-Drift (2026) | Not found. Kolmogorov-Chapman Maps bootstrap across lags, but from the equations of motion, not from data. Tested in Exp 11 |
+| Climate | A stable low-dimensional model of slow aggregates drives the high-dimensional emulator | CasEm (2026), Cohesion (2025) | Same pattern as the kinetic layer (Exp 9); ProtWorld, Deep Generative MSMs |
+| Chaotic-system emulation | Train or correct rollouts so long-run statistics are preserved | DySLIM (2024), Thermalizer (2025) | Partly: Boltzmann priors for ITO cover the equilibrium distribution; nothing found for timescales |
+| Video | Let the model choose when to predict: jump to the next predictable frame | Time-agnostic prediction (2019), Adaptive skip intervals (2018), SUNTA (2026) | Not found (emulator that outputs waiting time and next basin) |
+| Weather | Train one-pass ensemble generators with proper scoring rules instead of diffusion | CRPS-LAM (2025), scoring-rule diffusion (2026) | Energy distance was used in Deep Generative MSMs (2018); not checked for recent emulators |
+| Weather | Assimilate sparse observations into generated trajectories | Score-based data assimilation (2023), CRPS-Var (2026) | Not found for time-resolved experiments |
+
+## Exp 11: geometric-horizon emulator trained by bootstrapping
+
+Three-well system. Only one-step pairs at lag 0.1 are used (100k pairs, three seeds), except for the last row. The model learns where the system is after a geometrically distributed number of steps, with mean horizon `1 / (1 - gamma)` steps. The slow timescale is read from the model's own eigenvalue and mapped back. Values are estimate / 92.
+
+| Model | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| Classical grid MSM, lag 0.1 | 0.84 | 0.90 | 0.84 |
+| Plain one-step emulator | 0.75 | 0.81 | 0.74 |
+| Bootstrapped, gamma 0.9 (mean horizon 1 time unit), 20k steps | 1.02 | 1.01 | 0.88 |
+| Bootstrapped, gamma 0.99 (mean horizon 10), 20k steps | 0.51 | 0.50 | 0.45 |
+| Bootstrapped, gamma 0.99, 80k steps | 1.11 | 1.24 | not run |
+| Same model trained directly on long-trajectory pairs, gamma 0.99 | 0.99 | 0.98 | 0.99 |
+
+- Trained directly on long-horizon data, the geometric-horizon model gives the most consistent slow timescale of any emulator in this folder.
+- Bootstrapped from one-step pairs at a short horizon it improves on the plain one-step emulator trained on the same pairs.
+- Bootstrapped at a long horizon it is not stable: the answer moves from about 0.5 to about 1.2 with training length. Not converged, and no stabilisation was tried.
+- Read-out check on true geometric-horizon data: 0.95 (gamma 0.9) and 0.99 (gamma 0.99).
+
 ## Caveats
 
 - 2D toys with tiny emulators; nothing here is a protein result.

@@ -1,0 +1,31 @@
+{
+ "t_ref": 92.0,
+ "n_pairs": 100000,
+ "steps": 20000,
+ "rows": [
+  {
+   "seed": 0,
+   "classical_grid": 0.8375374924708185,
+   "one_step_emulator": 0.7522238243073595,
+   "bootstrapped_gamma0.9": 1.0154098012187276,
+   "bootstrapped_gamma0.99": 0.5101840826484049,
+   "direct_gamma0.99_long_data": 0.9919688763539698
+  },
+  {
+   "seed": 1,
+   "classical_grid": 0.89717236620625,
+   "one_step_emulator": 0.8118094970182206,
+   "bootstrapped_gamma0.9": 1.0062545971520112,
+   "bootstrapped_gamma0.99": 0.4963399140516101,
+   "direct_gamma0.99_long_data": 0.9841900610835996
+  },
+  {
+   "seed": 2,
+   "classical_grid": 0.8385262591997815,
+   "one_step_emulator": 0.7403092420641634,
+   "bootstrapped_gamma0.9": 0.8757790967581861,
+   "bootstrapped_gamma0.99": 0.4465621548144831,
+   "direct_gamma0.99_long_data": 0.9921576409826186
+  }
+ ]
+}
