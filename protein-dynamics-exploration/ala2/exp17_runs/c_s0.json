@@ -1,0 +1,43 @@
+{
+ "seed": 0,
+ "n10_classical_lag10": [
+  2228.385569103286,
+  20.217889856739788
+ ],
+ "n10_eval_starts_in_unseen_cells": 32,
+ "n10_counted_layer_lag50": {
+  "slow": 2231.0271879595966,
+  "second": 45.50366645271613,
+  "bond_std": 0.9989588260650635,
+  "exit_fraction_first_step": 0.004600000102072954,
+  "frames_in_head_state_first_step": 0.9999333620071411
+ },
+ "n10_counted_layer_lag500": {
+  "slow": 2275.6241057159273,
+  "second": 210.15546548462888,
+  "bond_std": 1.0021260976791382,
+  "exit_fraction_first_step": 0.004350000061094761,
+  "frames_in_head_state_first_step": 0.9999666810035706
+ },
+ "seconds_n10": 1607,
+ "n50_classical_lag10": [
+  2176.6282479887554,
+  20.44953252411253
+ ],
+ "n50_eval_starts_in_unseen_cells": 2,
+ "n50_counted_layer_lag50": {
+  "slow": 2087.7291833807994,
+  "second": 23.884618763753572,
+  "bond_std": 1.0007431507110596,
+  "exit_fraction_first_step": 0.02370000071823597,
+  "frames_in_head_state_first_step": 1.0
+ },
+ "n50_counted_layer_lag500": {
+  "slow": 2241.6186133110086,
+  "second": 199.58528471723878,
+  "bond_std": 1.0036556720733643,
+  "exit_fraction_first_step": 0.019700000062584877,
+  "frames_in_head_state_first_step": 1.0
+ },
+ "seconds_n50": 2689
+}

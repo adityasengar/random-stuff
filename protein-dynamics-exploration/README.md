@@ -1,6 +1,6 @@
 # Generative protein dynamics: exploration
 
-Toy experiments to choose a research direction. All use the same test bed:
+Experiments to choose a research direction. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there).
 
 - **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 to 92 time units depending on the read-out lag, second about 2.2; Exp 10 onward uses 92).
 - **"Emulator"**: a small neural network trained to sample `x(t + lag)` given `x(t)`. Two classes: a mixture-density network and a flow-matching model.
@@ -443,9 +443,101 @@ Checkpoints of the geometric-horizon model every 25k steps, seed 0 (the other se
 
 **Conclusion.** At a high barrier, with a correct reference, independent data and five seeds, the geometric-horizon emulator shows no measured advantage over a multi-lag emulator or a classical model, and it is harder to train. Together with the novelty review (known parts, new field) this removes it as a headline method.
 
+## Exp 17: a real molecule (alanine dipeptide)
+
+First test outside the 2D toys. Everything is in `ala2/`. Tables: `python exp17_summary.py`.
+
+**Test bed.** Alanine dipeptide (22 atoms), Amber ff99SB-ILDN with OBC2 implicit solvent, 300 K, Langevin dynamics (friction 1/ps, 2 fs step, hydrogen mass 3 amu, no constraints), frames every 1 ps. OpenMM was too slow on this machine, so the simulator is our own (`ff.py`, `nbsim.py`): energies and forces agree with OpenMM's reference platform to 2e-6 kJ/mol and 6e-6 kJ/mol/nm, and it runs about 1 microsecond per hour on four cores.
+
+- **Target.** The slowest process is leaving the rare left-handed region (phi > 0, 2.2% of equilibrium). Second process: about 21 ps.
+- **Stratified starts.** Equilibrium sampling would see almost no exits, so most walkers start with phi > 0 (384 of 512 in the training sets, 448 of 512 in the reference runs, drawn from a reweighted pool, `equil.py`). Counts are therefore not symmetrised: all timescales come from row-normalised transition matrices on an 18 x 18 torsion grid.
+- **Data.** Per seed: 512 walkers of 400 ps (205 ns, 68 to 75 exits). Emulators see it as bursts of 10 or 50 frames.
+- **Reference.** Four runs of 512 walkers and 1 ns each, 719 exits in total. MD reads 2171, 2181, 2188 and 2148 ps at lags 1, 10, 50 and 500 ps; the four runs separately give 1976 to 2425 ps at lag 10. Reference error is about 4%. Emulators are read from 30,000 fixed starts taken from the first reference run.
+- **Models.** Flow matching on 31 internal coordinates of the 10 heavy atoms (bonds, angles, torsions as sine and cosine), a 256 x 3 network, 60,000 steps, 25 midpoint steps when sampling. Kinetic layer: a classifier of the same size over 36 coarse torsion states (60-degree cells), 20,000 steps, with the flow conditioned on the chosen state.
+
+Every number is an estimate divided by what MD reads at the same lag. Above 1 means too slow.
+
+**Main comparison** (`exp17_ala2.py`, five seeds)
+
+| Method | Seeds 0 to 4 | Mean | Mean abs. log error |
+|---|---|---|---|
+| Classical grid model, lag 10 ps inside 10-frame bursts | 1.02, 0.95, 1.00, 0.95, 1.05 | 1.00 | 0.03 |
+| Classical grid model, lag 10 ps inside 50-frame bursts | 1.00, 1.01, 1.10, 0.96, 1.14 | 1.04 | 0.05 |
+| One-step flow (1 ps), rolled out 50 steps | 40, 16, 54, 17, 80 | 41 | 3.5 |
+| One-step flow with kinetic layer, rolled out 50 steps | 0.56, 0.52, 0.57, 0.49, 0.54 | 0.54 | 0.63 |
+| Multi-lag flow, 10-frame bursts, read at 50 ps | 1.71, 2.14, 2.83, 1.44, 2.38 | 2.10 | 0.71 |
+| the same, read at 500 ps | 1.70, 2.19, 2.44, 1.67, 2.60 | 2.12 | 0.74 |
+| Multi-lag flow with kinetic layer, 10-frame bursts, 50 ps | 1.27, 1.11, 1.42, 1.16, 1.27 | 1.24 | 0.21 |
+| the same, read at 500 ps | 1.25, 1.06, 1.48, 1.20, 1.32 | 1.26 | 0.23 |
+| Multi-lag flow, 50-frame bursts, read at 50 ps | 1.52, 1.33, 1.84, 1.52, (1.65) | 1.55 | 0.43 |
+| the same, read at 500 ps | 1.49, 1.37, 1.84, 1.35, 1.52 | 1.51 | 0.41 |
+| Multi-lag flow with kinetic layer, 50-frame bursts, 50 ps | 1.43, 1.29, 1.45, 1.17, 1.70 | 1.41 | 0.34 |
+| the same, read at 500 ps | 1.47, 1.32, 1.53, 1.28, 1.74 | 1.47 | 0.38 |
+
+The value in brackets: on seed 4 one generated frame stayed in a rarely visited cell, which put a spurious eigenvalue at 1 and pushed the real one to second place (3610 ps, ratio 1.65). The mean and error of that row use the other four seeds. `its_rows` now drops closed sets of cells holding under 1% of the counts; MD and classical values are unchanged by this, and Exp 17b reran the model.
+
+- The second timescale at 50 ps is right for the classical model (0.98) and close for the emulators (1.04 to 1.13 on average), except the plain flow on 50-frame bursts (1.04 to 2.14 on four seeds). At 500 ps it cannot be read: MD itself reads 130 ps for the 21 ps process.
+- Generated frames have the right bond-length spread in every row (1.00).
+- **Sampler accuracy is not the cause.** The 50-frame flow on seed 0 reads 1.56, 1.52, 1.55 and 1.45 with 10, 25, 50 and 100 midpoint steps.
+- **Ignoring momentum is not the cause.** MD with all velocities redrawn every 1 ps, which is what a perfect one-step emulator would produce, reads 0.96, 0.98, 0.97 and 1.00 of the reference at lags 1, 10, 50 and 100 ps (`RESAMPLE=1 gen_data.py`, one run of 512 ns, 188 exits). The one-step flow's factor of 41 is learning error.
+- **Control.** Halving the kinetic layer's odds of leaving the left-handed region lengthened its timescale by 1.41 to 1.64 on the five seeds, not 2. Probably this is because an overfitted classifier puts its exit probability on few, confident starts, which a change of odds barely moves; not checked.
+
+**Where the exits go** (`exp17_diag.py`, seed 0, 50-frame bursts, one emulator step, no chaining). Probability of having left the left-handed region: MD 0.0046 after 10 ps and 0.0223 after 50 ps; the training bursts contain 519 and 61 such pairs and give the same fractions.
+
+| Classifier | Predicted exit, 10 ps | Predicted exit, 50 ps | Held-out log-loss, 50 ps | Training log-loss |
+|---|---|---|---|---|
+| 256 x 3, 1,000 steps | 0.0037 | 0.0202 | 1.69 | 1.62 |
+| 256 x 3, 3,000 steps | 0.0042 | 0.0210 | 1.69 | 1.62 |
+| 256 x 3, 20,000 steps (as above) | 0.0045 | 0.0174 | 1.94 | 1.55 |
+| 256 x 3, 60,000 steps | 0.0045 | 0.0187 | 4.44 | 1.38 |
+| 64 x 2, 20,000 steps | 0.0045 | 0.0215 | 1.69 | 1.61 |
+
+- The classifier overfits at the longest lag, where a 50-frame burst gives one pair, and then predicts about 20% too few exits.
+- The generator follows the classifier: here and on all five seeds of Exp 17b, no generated frame left the region unless the classifier chose a state outside it, and 91% of frames landed in the chosen coarse state (100% after redrawing the rest, Exp 17b). The emulator's exit fraction equals the classifier's.
+- The plain flow produces 0.0086 exits at 10 ps (1.9 times too many) and 0.0167 at 50 ps (25% too few) in a single step.
+
+**Exp 17b: validation and early stopping** (`exp17b_ala2.py`). Every tenth walker held out. Classifier at constant learning rate, checkpoint every 500 steps, the one with the lowest held-out log-loss kept (it chose 1,000 to 3,500 steps). Plain flow read along its training.
+
+| Method, read at 50 ps | Seeds 0 to 4 | Mean | Mean abs. log error |
+|---|---|---|---|
+| Kinetic layer, 10-frame bursts, 20,000 steps | 1.23, 0.93, 1.21, 1.20, 1.19 | 1.15 | 0.16 |
+| Kinetic layer, 10-frame bursts, early-stopped | 0.94, 0.55, 1.12, 0.61, 1.20 | 0.88 | 0.29 |
+| Kinetic layer, 50-frame bursts, 20,000 steps | 1.49, 1.21, 1.29, 1.32, 1.61 | 1.38 | 0.32 |
+| Kinetic layer, 50-frame bursts, early-stopped | 1.53, 1.40, 1.23, 0.77, 1.30 | 1.24 | 0.30 |
+
+| Plain flow, steps trained | 5k | 10k | 20k | 40k | 60k |
+|---|---|---|---|---|---|
+| 10-frame bursts, mean of five seeds | 168 | 6.0 | 3.3 | 2.5 | 2.2 |
+| 50-frame bursts, mean of five seeds | 3.7 | 2.0 | 1.8 | 1.4 | 1.5 |
+
+- **Early stopping does not fix the kinetic layer.** It removes the average bias on 10-frame bursts and triples the spread between seeds. The held-out set holds only a few exits, so its log-loss is decided by the common transitions and the chosen checkpoint's exit probability is close to arbitrary (0.0036 to 0.0077 at 10 ps against 0.0046 for MD).
+- **The plain flow is under-trained, not overfitted.** Its error falls steadily with training and its held-out loss is still falling at 60,000 steps (0.947 to 0.928 on 10-frame bursts). The rare transition is the last thing it learns, and the loss does not show how far along it is.
+
+**Exp 17c: counted kinetic layer** (`exp17c_ala2.py`). The flow conditioned on the destination state is kept. The state is drawn from a transition matrix counted on the torsion grid (pairs 10 frames apart inside the bursts, raised to the power lag / 10, summed over the cells of each coarse state), and frames are redrawn until they are in that state.
+
+| Method | Seeds 0 to 4 | Mean | Mean abs. log error |
+|---|---|---|---|
+| Counted layer, 10-frame bursts, read at 50 ps (5 steps) | 1.02, 0.97, 1.06, 0.91, 1.10 | 1.01 | 0.06 |
+| the same, read at 500 ps (50 steps) | 1.06, 0.97, 1.03, 0.99, 1.07 | 1.02 | 0.04 |
+| Counted layer, 50-frame bursts, read at 50 ps (1 step) | 0.95, 1.10, 1.11, 0.93, 1.06 | 1.03 | 0.07 |
+| the same, read at 500 ps (10 steps) | 1.04, 1.00, 1.11, 1.00, 1.12 | 1.06 | 0.05 |
+
+- **With a counted layer the emulator has classical accuracy and produces full structures.** It follows the classical model seed by seed and does not drift over 50 chained steps. Bond-length spread 1.00.
+- The second timescale at 50 ps is 1.0 to 1.1, except on two seeds of the 10-frame setting (2.1 and 3.4). Not diagnosed; starts in grid cells the training bursts never left from are told to stay in their state, which is the first thing to check.
+- This is not an independent success. The layer counts on the same torsion grid the classical model and the read-out use, and on this molecule those two torsions are known to be the right coordinates. The test shows that the generator does not spoil a correct kinetic model, not that a kinetic model can be found.
+
+**Conclusions**
+
+- **A plain flow emulator gets the rare transition wrong on a real molecule**, by 1.5 to 2 times with multi-lag training and by 16 to 80 times as a one-step model. The direction is opposite to the toy (too slow here, too fast in Exp 16). The robust statement is that the rate of a rare transition is the least reliable thing a generative emulator learns, and its loss does not flag it.
+- **The factorised design moves all of that error into the kinetic layer.** The generator follows the layer exactly, so the slow timescale is the layer's.
+- **A learned layer is not good enough with this much data** (1.15 to 1.41 with about 70 exits), and held-out log-loss does not select a better one.
+- **A counted layer is as accurate as the classical model** (1.01 to 1.06). On this molecule that makes the emulator "classical Markov model plus conditional generator", which is the pattern of Deep Generative MSMs and MarS-FM; novelty would have to come from how the states and the layer are obtained when no good grid exists.
+- Not tested here: larger molecules, where a grid cannot be built; explicit solvent; whether a published emulator shows the same bias (`cluster/README.md`).
+
 ## Caveats
 
-- 2D toys with tiny emulators; nothing here is a protein result.
+- 2D toys with tiny emulators, and one 22-atom molecule in implicit solvent (Exp 17); nothing here is a protein result.
+- Exp 17: stratified starts, not equilibrium sampling; small networks on internal coordinates; the slow coordinate is known and two-dimensional, which favours grid counting; Exp 17b and 17c were designed after seeing Exp 17.
 - Two to four seeds per setting and no error bars. Some statements rest on one run (the long run in Exp 12). All seeds of a system draw their training bursts and evaluation starts from one reference data set, so they are not fully independent; at the high barrier they overlap by about 30%. Exp 16 is the exception: independent data per seed, five seeds.
 - Sampling noise of the slow timescale is about 10% for the 100k to 200k transition sets and about 20% at the high barrier. Differences smaller than that between methods mean nothing.
 - Read-outs differ in bias. Short-lag grid read-outs are low (MD reads 0.83 at lag 0.1 on the three-well grid). Flow models read slower with fewer Euler steps (Exp 13). Dropping rarely visited cells biases high-barrier read-outs (Exp 12); `ghm_common.py` no longer drops cells, but the Exp 12 high-barrier files were made with the mask.
