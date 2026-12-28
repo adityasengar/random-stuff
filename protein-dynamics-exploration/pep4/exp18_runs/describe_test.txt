@@ -1,0 +1,13 @@
+100 test peptides, lag 50 ps. Transitions per unit in 100 ns:
+  chi1  units  347  median    210  none 0.00  1 to 4 0.00  5 to 19 0.00  20 or more 1.00
+  chi2  units  184  median    332  none 0.00  1 to 4 0.00  5 to 19 0.01  20 or more 0.99
+  chi3  units   57  median    550  none 0.00  1 to 4 0.00  5 to 19 0.00  20 or more 1.00
+  chi4  units   20  median    902  none 0.00  1 to 4 0.00  5 to 19 0.00  20 or more 1.00
+  phi   units  275  median      2  none 0.38  1 to 4 0.45  5 to 19 0.17  20 or more 0.00
+  psi   units   55  median     18  none 0.09  1 to 4 0.16  5 to 19 0.27  20 or more 0.47
+slowest unit of each test peptide, from its own counts:
+  chi1: 26 peptides, relaxation time median 1104 ps (quartiles 720 to 1644), transitions behind it: median 94, share under 10: 0.00
+  chi2: 1 peptides, relaxation time median 3935 ps (quartiles 3935 to 3935), transitions behind it: median 10, share under 10: 0.00
+  phi: 59 peptides, relaxation time median 7582 ps (quartiles 3005 to 12708), transitions behind it: median 2, share under 10: 0.98
+  psi: 14 peptides, relaxation time median 2303 ps (quartiles 1325 to 5216), transitions behind it: median 12, share under 10: 0.50
+all peptides: transitions behind the slowest unit: median 4, share under 10: 0.65, under 20: 0.71

@@ -1,6 +1,6 @@
 # Generative protein dynamics: exploration
 
-Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there).
+Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there). Experiment 18 uses public tetrapeptide MD and no emulator.
 
 - **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 to 92 time units depending on the read-out lag, second about 2.2; Exp 10 onward uses 92).
 - **"Emulator"**: a small neural network trained to sample `x(t + lag)` given `x(t)`. Two classes: a mixture-density network and a flow-matching model.
@@ -133,6 +133,8 @@ After Kapusniak et al., "MarS-FM" (arXiv 2509.24779). Training targets are resam
 
 This is my reimplementation of the training recipe in a 2D toy, not the authors' model. The paper targets exploration and equilibrium statistics on unseen proteins, which this toy does not test.
 
+Checked later (28 Dec 2026) in the paper and the released code (`valence-labs/mars-fm`, `mars/data/dataset.py`): the transition matrices are symmetrised as `(P + P^T) / 2` after a reversible fit, as the appendix says. That flattens the state populations. This experiment did not symmetrise, so the published recipe distorts kinetics more than the version tested here. The paper's own check of dynamics is a correlation of per-torsion relaxation times with MD on tetrapeptides (appendix figure: 0.29 backbone and 0.31 side chain for MarS-FM, 0.77 and 0.99 for MDGen).
+
 ## Exp 9: emulator with an explicit kinetic layer
 
 `POT=two_slow TAG=_2s`. The transition density is factorised as `p(y|x) = sum_j K(j|x) G(y|x,j)`: a kinetic layer `K` picks the destination state, a conditional generator `G` produces the landing position. Kinetics are measured on a regular grid that is independent of the k-means states the layer uses. 30k pairs, 6,000 optimisation steps, four seeds. Ratios to MD for the slow (29.2) and second (5.41) timescales.
@@ -161,7 +163,7 @@ Control demo: the lookup layer was tilted so that its own slow timescale should 
 
 Audit notes: the factorised models got two trainings of 6,000 steps (layer and generator) against one for the monolithic models, and the lookup variant contains a classical 100-state model. Flow models here are sampled with 10 Euler steps; Exp 13 shows that too few steps alone makes a flow model read slow, so the monolithic flow row (1.37 to 1.49) is probably an integration artefact and was not rerun. Seed 3 was rerun separately after a crash and merged into the result file.
 
-Prior art: the closest design is ProtWorld (arXiv 2612.18259, Dec 2026): learned state codes, a policy over future codes and a conditional flow-matching generator, shared across proteins within one dataset, presented for steering and without a kinetics evaluation. Related: Deep Generative MSMs (Wu et al., NeurIPS 2018), where the generator lands from the state alone, and MarS-FM, which generates between states of a per-protein Markov state model.
+Prior art: the closest design is ProtWorld (arXiv 2612.18259, Dec 2026): learned state codes (12, trained with a variational score across proteins), a policy over future codes (a classifier trained by cross-entropy; no reversibility or lag consistency is enforced) and a conditional flow-matching generator, shared across proteins within one dataset. **Correction (28 Dec 2026, full text read):** an earlier version of this paragraph said ProtWorld has no kinetics evaluation. It has one: on the tetrapeptide test set its slowest implied timescale is 2.8 to 2.9 ns against 4.1 ns in MD (about 30% too fast), and on protein domains its rollouts leave the folded state about 50 ns late. Its generator reaches a requested rare state in 47% of attempts on tetrapeptides and 4% on domains, so "the generator follows the layer" (Exp 17) does not hold there. Related: Deep Generative MSMs (Wu et al., NeurIPS 2018), where the generator lands from the state alone, and MarS-FM, which generates between states of a per-protein Markov state model.
 
 ## Exp 10: kinetic layer trained on short lags, tested on a long timescale
 
@@ -193,7 +195,7 @@ Two versions of the layer share the same state network `chi(x)` (soft membership
 
 Read-out note: the classical lag-0.1 row carries the grid's own short-lag error (MD itself reads 0.83 at lag 0.1 on this grid), while the rolled-out emulator is read at lag 10. The rolled-out emulator row used an unseeded random draw and is not exactly reproducible.
 
-Prior art: soft states with a variational score are VAMPnets (2018); adding a reversible matrix is Mardt et al., "Deep learning Markov and Koopman models with physical constraints" (MSML 2020; training objective not checked in the paper). Fitting a reversible rate matrix by maximum likelihood from lagged counts on fixed states is McGibbon and Pande (2015). A neural state assignment combined with a rate matrix fitted across lags was not found in a title-and-summary search.
+Prior art: soft states with a variational score are VAMPnets (2018); adding a reversible matrix is Mardt et al., "Deep learning Markov and Koopman models with physical constraints" (MSML 2020), trained with a variational score (VAMP-E) or maximum likelihood, per system and at a single lag. Fitting a reversible rate matrix by maximum likelihood from lagged counts on fixed states is McGibbon and Pande (2015). **Correction (28 Dec 2026):** an earlier version said a neural state assignment combined with a rate matrix was not found. It exists: Neural Markov Jump Processes (Seifner and Sanchez, ICML 2023, arXiv 2305.19744) fits a neural encoder with a time-homogeneous rate matrix, per system, including alanine dipeptide.
 
 ## Ideas from other next-step-prediction fields
 
@@ -529,10 +531,86 @@ The value in brackets: on seed 4 one generated frame stayed in a rarely visited 
 **Conclusions**
 
 - **A plain flow emulator gets the rare transition wrong on a real molecule**, by 1.5 to 2 times with multi-lag training and by 16 to 80 times as a one-step model. The direction is opposite to the toy (too slow here, too fast in Exp 16). The robust statement is that the rate of a rare transition is the least reliable thing a generative emulator learns, and its loss does not flag it.
-- **The factorised design moves all of that error into the kinetic layer.** The generator follows the layer exactly, so the slow timescale is the layer's.
+- **The factorised design moves all of that error into the kinetic layer.** The generator follows the layer exactly, so the slow timescale is the layer's. This is a result for alanine dipeptide with 36 torsion states; ProtWorld reports that its generator reaches a requested rare state in 47% of attempts on tetrapeptides and 4% on protein domains.
 - **A learned layer is not good enough with this much data** (1.15 to 1.41 with about 70 exits), and held-out log-loss does not select a better one.
 - **A counted layer is as accurate as the classical model** (1.01 to 1.06). On this molecule that makes the emulator "classical Markov model plus conditional generator", which is the pattern of Deep Generative MSMs and MarS-FM; novelty would have to come from how the states and the layer are obtained when no good grid exists.
-- Not tested here: larger molecules, where a grid cannot be built; explicit solvent; whether a published emulator shows the same bias (`cluster/README.md`).
+- Not tested here: larger molecules, where a grid cannot be built; explicit solvent; whether a published emulator shows the same bias (`cluster/README.md`; published numbers from other groups are collected in `HANDOFF.md`).
+
+## Exp 18: are rates predictable across peptides? (tetrapeptides, pooled prior against per-peptide counts)
+
+First test on public peptide MD, and the first with no emulator in it. Everything is in `pep4/`. It asks the question the surviving method idea rests on: if a kinetic layer has few observed transitions for a system, can transitions observed in other systems stand in for them?
+
+**Data.** The MDGen tetrapeptide set (explicit solvent, 350 K, 100 ns per peptide): 400 randomly chosen training peptides (seed 0) and the 100 test peptides of the MDGen split. `fetch_torsions.py` downloads each trajectory, keeps the torsion angles every 1 ps and deletes the trajectory (1.3 GB in total; not in git).
+
+**Units, states, events.** A unit is one torsion of one residue. Its states are basins of that torsion separated by at least 2 kT, found once per (residue type, torsion) in the pooled training histogram, so they are the same for every peptide. An event is a transition between two states of a unit on the chain sampled every 50 ps. Phi has two states for every residue except glycine and proline (main basin and left-handed region), chi1 three rotamers; psi has two states for a few residue types only.
+
+**Design, fixed on the training peptides before the test peptides were read** (`exp18_explore.py`; rehearsal with every fifth training peptide held out, `exp18_pooling.py --dev`):
+
+- Lag 50 ps: phi units read the same from 5 ps on; chi1 reads 0.98 of its lag-100 value; psi and chi2 are not Markovian as single torsions (0.85 to 0.88) and are secondary.
+- Two priors per cell (residue type, torsion, from-state, to-state), fitted on training peptides only: the pooled rate of the cell ("type"), and a ridge Poisson regression on position and neighbour class ("context"; coding and penalty chosen by cross-validation inside the training set).
+- Events of one trajectory are clustered: the two halves of a trajectory differ more than Poisson counts would, by a factor c = 1.4 (chi1), 1.7 (chi2), 2.0 (phi), 5.2 (psi), 1.0 (chi3, chi4). Counts are divided by c where they are combined with a prior.
+- Prior strength a: rates of the units of a cell are Gamma-distributed around the prior with shape a, fitted on out-of-fold training predictions. a is the number of independent events the prior is worth.
+- Test: rates from the first T ns of a test peptide by counts with the Jeffreys prior ("counts"), from the prior alone, and by the posterior mean ("shrunk"); all scored on the second 50 ns, which none of them sees. The test was run once.
+
+**How many events 100 ns holds** (test peptides, `exp18_describe.py`)
+
+| Torsion | Units | Transitions per unit, median | None | 1 to 4 | 5 to 19 | 20 or more |
+|---|---|---|---|---|---|---|
+| phi | 275 | 2 | 0.38 | 0.45 | 0.17 | 0.00 |
+| psi | 55 | 18 | 0.09 | 0.16 | 0.27 | 0.47 |
+| chi1 | 347 | 210 | 0 | 0 | 0 | 1.00 |
+| chi2 | 184 | 332 | 0 | 0 | 0.01 | 0.99 |
+
+- For 59 of the 100 test peptides the slowest unit is a phi flip (median relaxation time 7.6 ns, quartiles 3.0 to 12.7 ns), with a median of 2 transitions behind it. Over all 100 peptides the slowest unit rests on a median of 4 transitions; 65% rest on fewer than 10.
+- So the reference MD of this test set does not determine the slowest backbone rate of a peptide. No phi unit has the 20 transitions in the second half that the timescale comparison below requires. (The slowest unit is picked from the peptide's own counts, which favours units with few events.)
+
+**Prior strength** (events the prior is worth; fitted on the 400 training peptides, and re-estimated on the test peptides as a check)
+
+| Torsion | Median events per transition in 100 ns | Type prior | Context prior | Context prior, on test |
+|---|---|---|---|---|
+| phi | 1 | 2.6 | 5.5 | 6.0 |
+| psi | 9 | 1.3 | 5.4 | 1.9 |
+| chi1 | 18 | 4.1 | 38 | 68 |
+| chi2 | 60 | 7.4 | 68 | 22 |
+| chi3 | 124 | 59 | 556 | 430 |
+
+Calibration on the test peptides (observed events / predicted, whole test set): 0.98 to 1.03 for the type prior on phi and all chi; for the context prior 0.99 to 1.01 on chi and 0.87 on phi. Within phi the context prior is over-spread: the quarter of transitions it predicts rarest fire 2.4 times more often than predicted, the quarter it predicts most frequent 0.61 times.
+
+**Slowest relaxation time of a unit**, median absolute log error against the second half (units whose second half has every state visited and at least 20 transitions). The prior columns use no MD of the test peptide.
+
+| Torsion (units) | Counts, 2 ns | 5 ns | 10 ns | 20 ns | 50 ns | Type prior | Context prior | Shrunk to context, 50 ns |
+|---|---|---|---|---|---|---|---|---|
+| chi1 (338) | 1.01 | 0.62 | 0.41 | 0.28 | 0.21 | 0.33 to 0.35 | 0.17 to 0.18 | 0.18 |
+| chi2 (175) | 0.67 | 0.48 | 0.34 | 0.21 | 0.19 | 0.21 to 0.24 | 0.14 to 0.17 | 0.14 |
+| chi3 (57) | 0.45 | 0.32 | 0.21 | 0.16 | 0.14 | 0.11 to 0.12 | 0.10 to 0.13 | 0.10 |
+| phi (0 of 275) | no reference | | | | | | | |
+
+At 2 ns per-peptide counts give a value for only 86% (chi1) and about three quarters (chi2, chi3) of these units; the priors always do.
+
+**Held-out counts of phi transitions** (mean Poisson deviance of the second-half counts; lower is better; transitions whose start state was visited in both windows)
+
+| First T ns used | Counts | Type prior | Context prior | Shrunk to context |
+|---|---|---|---|---|
+| 5 | 8.77 | 1.39 | 1.28 | 1.26 |
+| 10 | 5.15 | 1.44 | 1.29 | 1.28 |
+| 20 | 3.20 | 1.63 | 1.46 | 1.44 |
+| 50 | 2.35 | 1.80 | 1.51 | 1.44 |
+
+**Findings**
+
+- **Side-chain rates are predictable across peptides.** From other peptides alone, the context prior gives a chi1 unit's slowest relaxation time with a median error of 0.17 to 0.18, where 50 ns of the peptide's own MD gives 0.21 and 10 ns gives 0.41. The reference is itself 50 ns, so 0.17 is at its noise and the prior's own error is not resolved. The same holds for chi2 and chi3.
+- **Context is most of it.** Position and neighbour class make the prior about nine times stronger than residue type alone for chi1, chi2 and chi3 (4 to 38, 7 to 68, 59 to 556 events). Coding the neighbour as one of 20 residues was not better than 8 classes with 400 peptides.
+- **Backbone flips are weakly predictable, and nothing else is available for them.** The prior is worth about 5 to 6 independent events per transition, where 100 ns of the peptide's own MD holds a median of 1 (clustered) event. It predicts held-out phi counts better than per-peptide counts at every budget up to 50 ns (deviance 1.51 against 2.35). Its ranking within phi is poor (over-spread), so most of that comes from the pooled level, not from telling peptides apart.
+- **Shrinking counts toward the prior is never worse than either alone by more than noise**, and gains little here: where the prior is strong (chi) it already matches 50 ns, and where data are scarce (phi) there is almost nothing to shrink.
+- **The go/no-go question is answered yes**, with a limit: pooling carries real information about rates of unseen peptides. For the process that is slowest in most of these peptides it is the only information there is, and this data set cannot say how good it is.
+
+**Caveats**
+
+- Units are single torsions and are treated as independent. Coupled motions and the slowest collective coordinate of a peptide (what a TICA read-out sees) were not analysed, so "slowest unit" is not yet "slowest implied timescale".
+- The prior's error on the chi torsions is bounded below by the 50 ns reference; the phi prior has no reference at all. Longer MD of a few test peptides is needed to measure either.
+- Residue type, position and neighbour class are a hand-made description of context. A learned next-state classifier of the kind ProtWorld uses sees the same information; whether counted and shrunk rates beat it on rare transitions is the comparison that matters for a method, and it was not run.
+- Tetrapeptides have no tertiary structure. Local context may predict far less in a folded protein.
+- One training-set draw (400 of 3109 peptides), one run of the test, no seeds to vary. The clustering factor and the Gamma model are simple choices; psi fits them badly (c = 5.2).
 
 ## Caveats
 
@@ -543,7 +621,7 @@ The value in brackets: on seed 4 one generated frame stayed in a rarely visited 
 - Read-outs differ in bias. Short-lag grid read-outs are low (MD reads 0.83 at lag 0.1 on the three-well grid). Flow models read slower with fewer Euler steps (Exp 13). Dropping rarely visited cells biases high-barrier read-outs (Exp 12); `ghm_common.py` no longer drops cells, but the Exp 12 high-barrier files were made with the mask.
 - Settings were chosen after seeing results in several places (number of states in Exp 10, horizon and burst length at the high barrier in Exp 12).
 - The estimators in Exp 2 and 6, the loss in Exp 7, the likelihood layer in Exp 10, sample bootstrapping in Exp 13, the generator in Exp 14 and the labelling in Exp 15 are first attempts, so a failure rules out that version, not the idea.
-- Prior-work statements come from abstracts, summaries and a few full texts; the full text of Kolmogorov-Chapman Maps was not available.
+- Prior-work statements in the experiment sections come from abstracts, summaries and a few full texts. A full-text check of the closest papers was done on 28 Dec 2026; its results are in `HANDOFF.md` ("Literature check"), and the statements it overturned are marked "Correction" above.
 
 ## Audit (three independent reviews of Exp 9 to 15)
 
