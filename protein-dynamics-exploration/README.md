@@ -1,6 +1,6 @@
 # Generative protein dynamics: exploration
 
-Experiments to choose a research direction. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there).
+Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there).
 
 - **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 to 92 time units depending on the read-out lag, second about 2.2; Exp 10 onward uses 92).
 - **"Emulator"**: a small neural network trained to sample `x(t + lag)` given `x(t)`. Two classes: a mixture-density network and a flow-matching model.
