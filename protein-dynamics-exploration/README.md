@@ -1,6 +1,6 @@
 # Generative protein dynamics: exploration
 
-Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there). Experiment 18 uses public tetrapeptide MD and no emulator.
+Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there). Experiments 18 and 19 use public tetrapeptide MD and no emulator.
 
 - **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 to 92 time units depending on the read-out lag, second about 2.2; Exp 10 onward uses 92).
 - **"Emulator"**: a small neural network trained to sample `x(t + lag)` given `x(t)`. Two classes: a mixture-density network and a flow-matching model.
@@ -611,6 +611,68 @@ At 2 ns per-peptide counts give a value for only 86% (chi1) and about three quar
 - Residue type, position and neighbour class are a hand-made description of context. A learned next-state classifier of the kind ProtWorld uses sees the same information; whether counted and shrunk rates beat it on rare transitions is the comparison that matters for a method, and it was not run.
 - Tetrapeptides have no tertiary structure. Local context may predict far less in a folded protein.
 - One training-set draw (400 of 3109 peptides), one run of the test, no seeds to vary. The clustering factor and the Gamma model are simple choices; psi fits them badly (c = 5.2).
+
+## Exp 19: counted priors against learned next-state classifiers, on unseen peptides
+
+Same data, units, states and lag as Exp 18 (`pep4/exp19_classifier.py`). Exp 18 compared the pooled prior only with per-peptide counts. This compares it with a learned layer of the kind ProtWorld uses. No predictor sees any MD outcome of a test peptide.
+
+- **Type prior, context prior**: the counted priors of Exp 18, unchanged.
+- **Context classifier**: a 256 x 3 network on the same information as the context prior (residue, torsion, current state, position, both neighbours as residues), trained by cross-entropy.
+- **Structure classifier**: a 256 x 3 network on the peptide's sequence and current conformation (sine and cosine of all torsions, and their states), predicting the next state of every unit. It is evaluated along the test peptide's own MD frames: it sees each frame, not what follows.
+- **Anchored structure classifier**: the same network, with each unit's transition probabilities rescaled so that their sum over the frames equals the context prior's expected count. The network decides when a transition happens, the counted prior how often.
+
+Training: 360 of the 400 training peptides, 40 held out for early stopping (the counted priors use all 400 and cross-validate inside them). Width, dropout and weight decay of the structure classifier were tuned on the held-out training peptides (`exp19_runs/tune.txt`; without regularisation it overfits from step 4,000); chosen: dropout 0.3, weight decay 0.01, 10,000 steps. Five seeds; mean with lowest and highest seed in brackets. Classifiers are reported early-stopped; end-of-training values are in `exp19_runs/test.txt` (nearly the same for the structure classifier, up to 20% different in deviance for the context classifier). The test was run once.
+
+**Rates on the 100 test peptides**: events observed / events predicted over 100 ns, and mean Poisson deviance of the counts per unit-transition (lower is better)
+
+| Torsion (events) | Context prior | Context classifier | Structure classifier |
+|---|---|---|---|
+| chi1 (74,188) | 0.99 / 1.96 | 0.99 / 2.38 (2.28 to 2.45) | 1.11 (1.09 to 1.13) / 3.53 (3.36 to 3.69) |
+| chi2 (64,390) | 1.01 / 5.01 | 1.01 / 5.45 (5.30 to 5.63) | 1.01 (1.01 to 1.03) / 6.91 (6.75 to 7.16) |
+| chi3 (37,684) | 1.00 / 1.35 | 1.01 / 1.85 (1.76 to 2.04) | 0.95 (0.94 to 0.97) / 3.96 (3.67 to 4.49) |
+| chi4 (17,992) | 0.99 / 2.76 | 0.98 / 3.01 (2.84 to 3.11) | 0.93 (0.92 to 0.94) / 4.09 (3.79 to 4.35) |
+| phi (727) | 0.87 / 2.14 | 0.98 (0.96 to 1.02) / 2.11 (2.02 to 2.32) | 1.62 (1.53 to 1.79) / 2.51 (2.43 to 2.64) |
+| psi (1,928) | 0.97 / 15.2 | 0.95 (0.86 to 1.00) / 10.3 (9.6 to 11.4) | 1.20 (1.11 to 1.33) / 9.3 (8.8 to 9.9) |
+
+**Cross-entropy per 50 ps step on the test peptides** (the quantity the classifiers are trained on; lower is better)
+
+| Torsion | Type prior | Context prior | Context classifier | Structure classifier | Anchored structure classifier |
+|---|---|---|---|---|---|
+| chi1 | 0.373 | 0.362 | 0.363 | 0.358 | 0.355 |
+| chi2 | 0.477 | 0.467 | 0.468 | 0.449 | 0.447 |
+| chi3 | 0.772 | 0.769 | 0.770 | 0.765 | 0.759 |
+| chi4 | 0.895 | 0.894 | 0.894 | 0.887 | 0.882 |
+| phi | 0.00881 | 0.00850 | 0.00848 | 0.00861 | 0.00849 |
+| psi | 0.0829 | 0.0799 | 0.0775 | 0.0665 | 0.0700 |
+
+Seed ranges of the cross-entropies are at most 0.001 (chi, psi) and 0.0001 (phi).
+
+**Slowest relaxation time of a unit**, median absolute log error against the second 50 ns (the structure classifier's rates are its mean prediction over the first 50 ns of frames). For scale, 50 ns of the peptide's own MD gives 0.21 (chi1), 0.19 (chi2), 0.14 (chi3) in Exp 18.
+
+| Torsion (units) | Context prior | Context classifier | Structure classifier | Anchored structure classifier |
+|---|---|---|---|---|
+| chi1 (338) | 0.176 | 0.179 (0.167 to 0.189) | 0.221 (0.192 to 0.235) | 0.186 (0.183 to 0.190) |
+| chi2 (175) | 0.148 | 0.149 (0.143 to 0.154) | 0.165 (0.155 to 0.172) | 0.165 (0.163 to 0.167) |
+| chi3 (57) | 0.103 | 0.113 (0.106 to 0.121) | 0.130 (0.118 to 0.147) | 0.100 (0.097 to 0.102) |
+| chi4 (20) | 0.111 | 0.103 (0.093 to 0.115) | 0.252 (0.215 to 0.265) | 0.117 (0.111 to 0.123) |
+| psi (14) | 0.478 | 0.389 (0.274 to 0.588) | 0.308 (0.271 to 0.372) | 0.452 (0.446 to 0.466) |
+
+**Findings**
+
+- **Given the same information, counting and learning are about equal.** The context classifier and the context prior agree on totals and on relaxation times. The counted prior has the lower deviance on the side chains (1.96 against 2.38 on chi1, 1.35 against 1.85 on chi3); the classifier is slightly better on phi and clearly better on psi. So the case for a counted layer is not that counting beats a network.
+- **The structure classifier has the best cross-entropy and the worst rates.** Seeing the conformation lowers its cross-entropy on every side-chain torsion and on psi. On the same test peptides its expected number of events is off by 5 to 11% on chi1, chi3 and chi4 and by a factor of 1.6 on backbone flips (too few), its deviance is 1.4 to 2.9 times the context prior's on the side chains, and its relaxation-time error is higher on every chi (0.22 against 0.18 on chi1, 0.25 against 0.11 on chi4). On the one-seed rehearsal with held-out training peptides the untuned network over-predicted flips instead (0.70), so the direction is not stable. This is the earlier finding (Exp 7, 17) on real, unseen peptides: the training loss does not show the rate error.
+- **Anchoring gives the best cross-entropy on all four side-chain torsions** (0.355, 0.447, 0.759, 0.882), better than the classifier and the prior it is built from, with the prior's rates by construction. On phi it equals the prior. On psi it is worse than the plain classifier (0.0700 against 0.0665), because the counted prior is poor there: psi as a single torsion is not a good unit.
+- On backbone flips nothing separates the predictors well: 727 events, no reference time, and the context prior itself over-predicts by 13% (0.87).
+
+**What this suggests for the method.** Split the kinetic layer in two: how often a transition happens (a pooled, context-level rate model that can be counted, calibrated, shrunk toward the system's own counts and given an uncertainty) and when it happens (a structure-conditional network). The network is then constrained to reproduce the rate model's expected counts. Here that was done after training, by rescaling; doing it inside training is untested. This is the pattern of statistical post-processing in weather forecasting, where a forecast model's output is corrected toward climatology; it was not checked for novelty.
+
+**Caveats**
+
+- 400 of the 3109 training peptides. A classifier trained on all of them may calibrate better; so would the counted prior.
+- The structure classifier is a small network on torsions, not ProtWorld's model, and it is evaluated along MD frames. No generator and no rollout is involved, so nothing here is yet a statement about an emulator's timescales.
+- Anchoring uses the number of frames a test trajectory spends in each state. In a rollout that number is not known in advance; the constraint would have to hold in expectation.
+- Only units with at least 20 transitions in the second half have a reference time, so backbone flips are judged on counts alone.
+- The "events the predictor is worth" measure of Exp 18 was computed too (`exp19_runs/test.json`) but is unstable when the totals are off, and is not used here.
 
 ## Caveats
 

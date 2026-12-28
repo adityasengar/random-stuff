@@ -2,7 +2,7 @@
 
 Status on 28 Dec 2026. Read this first; `README.md` has every experiment with tables and caveats.
 
-Updated the same day from a second session on the laptop: a full-text literature check (section "Literature check" below), corrected MDGen instructions, a corrected analysis script, and Exp 18 (rates across tetrapeptides, section "Exp 18" below).
+Updated the same day from a second session on the laptop: a full-text literature check (section "Literature check" below), corrected MDGen instructions, a corrected analysis script, and Exp 18 and 19 (rates across tetrapeptides, sections below).
 
 ## Goal
 
@@ -81,14 +81,24 @@ The question the surviving method rests on, tested on public tetrapeptide MD wit
 - **The public test set does not determine its slowest rates.** For 59 of the 100 test peptides the slowest unit is a phi flip with a median of 2 transitions behind it; 65% of peptides have fewer than 10 transitions behind their slowest unit. Slow-timescale comparisons on these peptides (ProtWorld's 2.8 against 4.1 ns, the planned MDGen ratio) should be read with that in mind. Not yet checked through a TICA read-out.
 - Not tested: coupled or collective coordinates; a learned next-state classifier on the same data; anything larger than a tetrapeptide.
 
+## Exp 19: counted priors against learned classifiers (done, 28 Dec 2026)
+
+Same peptides. Four predictors of a test peptide's transition probabilities: the two counted priors, a network on the same context, and a network on sequence and conformation (the kind of layer ProtWorld uses; tuned on held-out training peptides, five seeds). Details: `README.md`, Exp 19; code: `pep4/exp19_classifier.py`.
+
+- **Same information, same answer.** A network given the context and the counted context prior agree on rates and relaxation times. Counting does not beat learning as such.
+- **The structure classifier has the best cross-entropy and the worst rates.** Its expected event counts on unseen peptides are off by 5 to 11% on three side-chain torsions and by a factor of 1.6 on backbone flips, and its relaxation-time errors are higher on every side-chain torsion (0.22 against 0.18 on chi1). The loss it is trained on does not show this.
+- **Anchoring the classifier to the counted prior is best on likelihood for all four side-chain torsions**, with the prior's rates. It fails on psi, where the counted prior is poor.
+- This points to a layer in two parts: a pooled rate model for how often, a structure-conditional network for when, with the network constrained to the rate model's expected counts. Done here by rescaling after training; inside training it is untested, and it was not checked for novelty.
+
 ## Next steps
 
 The first version of this note made one run decide the line: MDGen on 5 to 10 tetrapeptides, continue if mis-timed, drop if the ratios are consistent with 1. The literature check changed that (published numbers already show mis-timing in both directions), and Exp 18 passed the test that replaced it. Proposed next, none started and none yet agreed:
 
-1. **Counted and shrunk layer against a learned classifier.** On the same 400 + 100 peptides, train a next-state classifier (the ProtWorld kind of layer) on the same context and compare it with the pooled prior on held-out rare transitions. This is the comparison that would make Exp 18 a method result; without it the prior is only shown to beat per-peptide counts.
-2. **Longer reference MD for a few test peptides** (cluster). A microsecond each for 10 to 20 test peptides would give the phi flips a reference and resolve the prior's error on side chains. Timewarp's tetrapeptide set has 1 microsecond test trajectories and may serve.
-3. **From units to the peptide's slowest timescale.** Compose the unit rates into a joint model and compare with a TICA read-out on the full trajectory; check what the independence assumption costs.
-4. **MDGen ratio on the cluster** (baseline row). `cluster/README.md` has corrected commands: the first version's download line fetched 1.4 TB and two commands failed. About 10 GPU-minutes for 10 peptides; run all 100 test peptides (23 GB). Not on the Mac: the patches needed there change the sampler. Given the finding above, restrict the conclusion to peptides whose slow process has enough transitions in MD.
+1. **Rollouts.** Exp 19 scores the layers along MD frames. The claim a paper needs is about timescales of generated trajectories: put the plain and the anchored layer in front of a conditional generator (or, as a first step, roll out the discrete layer alone with frames resampled from MD in the chosen state) and compare slow timescales with MD.
+2. **Novelty check of the anchored layer** (rate-constrained classifier; statistical post-processing of forecasts; prior-shift correction in classification).
+3. **Longer reference MD for a few test peptides** (cluster). A microsecond each for 10 to 20 test peptides would give the phi flips a reference and resolve the prior's error on side chains. Timewarp's tetrapeptide set has 1 microsecond test trajectories and may serve.
+4. **From units to the peptide's slowest timescale.** Compose the unit rates into a joint model and compare with a TICA read-out on the full trajectory; check what the independence assumption costs.
+5. **MDGen ratio on the cluster** (baseline row). `cluster/README.md` has corrected commands: the first version's download line fetched 1.4 TB and two commands failed. About 10 GPU-minutes for 10 peptides; run all 100 test peptides (23 GB). Not on the Mac: the patches needed there change the sampler. Given the finding above, restrict the conclusion to peptides whose slow process has enough transitions in MD.
 
 The analysis script `cluster/kinetics_ratio.py` was corrected in the second session. The first version fitted its states on the same MD it scored, which reads a perfect emulator 6 to 17% too fast on synthetic data of the size of this test (`cluster/selftest_synthetic.py`). It now fits on one half of the MD, scores the other half and the generated trajectory at equal lengths, and returns 1.00 to 1.03, 0.48 to 0.50 and 1.96 to 2.12 where 1, 0.5 and 2 are expected. It also has a backbone-only read-out and treats symmetric side-chain flips as no transition.
 
