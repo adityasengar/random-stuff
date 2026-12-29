@@ -1,0 +1,138 @@
+100 test peptides, 16 replicas of 100 ns each, 5 classifier seeds
+factor on the 50 ps rates for the long-lag target, median (quartiles) over units: phi 0.82 (0.63-1.03); psi 0.56 (0.47-0.68); chi1 0.89 (0.81-0.97); chi2 0.68 (0.55-0.96); chi3 1.00 (0.69-1.00); chi4 1.00 (1.00-1.00)
+  context prior | pooled | seed 0: done at 26 s; unseen state combinations in 0.07% of residue draws
+  context prior, long lag | pooled | seed 0: done at 32 s; unseen state combinations in 0.08% of residue draws
+  context prior | own | seed 0: done at 39 s; unseen state combinations in 2.37% of residue draws
+  context prior, long lag | own | seed 0: done at 45 s; unseen state combinations in 2.11% of residue draws
+  structure classifier | pooled | seed 0: done at 56 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 0: done at 79 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier, long lag | pooled | seed 0: done at 102 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | own | seed 0: done at 113 s; unseen state combinations in 0.82% of residue draws
+  anchored classifier | own | seed 0: done at 136 s; unseen state combinations in 2.08% of residue draws
+  anchored classifier, long lag | own | seed 0: done at 160 s; unseen state combinations in 2.05% of residue draws
+  structure classifier | pooled | seed 1: done at 171 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 1: done at 193 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier, long lag | pooled | seed 1: done at 215 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | own | seed 1: done at 227 s; unseen state combinations in 1.30% of residue draws
+  anchored classifier | own | seed 1: done at 250 s; unseen state combinations in 2.15% of residue draws
+  anchored classifier, long lag | own | seed 1: done at 273 s; unseen state combinations in 2.08% of residue draws
+  trained structure classifier seed 2: held-out cross-entropy 0.29159 at step 9500
+  structure classifier | pooled | seed 2: done at 518 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 2: done at 541 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier, long lag | pooled | seed 2: done at 564 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | own | seed 2: done at 577 s; unseen state combinations in 0.60% of residue draws
+  anchored classifier | own | seed 2: done at 601 s; unseen state combinations in 2.11% of residue draws
+  anchored classifier, long lag | own | seed 2: done at 625 s; unseen state combinations in 1.96% of residue draws
+  trained structure classifier seed 3: held-out cross-entropy 0.29132 at step 10000
+  structure classifier | pooled | seed 3: done at 883 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 3: done at 909 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier, long lag | pooled | seed 3: done at 933 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | own | seed 3: done at 946 s; unseen state combinations in 0.89% of residue draws
+  anchored classifier | own | seed 3: done at 974 s; unseen state combinations in 2.09% of residue draws
+  anchored classifier, long lag | own | seed 3: done at 999 s; unseen state combinations in 1.94% of residue draws
+  trained structure classifier seed 4: held-out cross-entropy 0.29122 at step 9500
+  structure classifier | pooled | seed 4: done at 1254 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 4: done at 1280 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier, long lag | pooled | seed 4: done at 1303 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | own | seed 4: done at 1317 s; unseen state combinations in 1.03% of residue draws
+  anchored classifier | own | seed 4: done at 1344 s; unseen state combinations in 2.12% of residue draws
+  anchored classifier, long lag | own | seed 4: done at 1371 s; unseen state combinations in 2.09% of residue draws
+
+phi  (275 units, 727 transitions in MD, 0 units with a reference time)
+  layer | generator                            events MD/rollout      same, 500 ps lag              deviance     time ratio, 50 ps     time error, 50 ps    time ratio, 500 ps    time error, 500 ps     mean (lowest-highest seed)
+  MD, first 50 ns                                          0.725                  1.02                 0.966                   nan                   nan                   nan                   nan
+  context prior | pooled                                   0.929                  0.81                  1.66                   nan                   nan                   nan                   nan
+  context prior, long lag | pooled                          1.07                 0.945                  1.68                   nan                   nan                   nan                   nan
+  structure classifier | pooled                 1.99 (1.76-2.38)       1.85 (1.6-2.24)      2.24 (1.99-2.52)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)
+  anchored classifier | pooled               0.946 (0.926-0.956)    0.84 (0.822-0.853)      1.58 (1.55-1.63)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)
+  anchored classifier, long lag | pooled        1.07 (1.05-1.08)   0.948 (0.939-0.958)      1.73 (1.67-1.81)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)
+  context prior | own                                      0.949                 0.832                  1.63                   nan                   nan                   nan                   nan
+  context prior, long lag | own                             1.05                 0.926                  1.75                   nan                   nan                   nan                   nan
+  structure classifier | own                     1.99 (1.71-2.4)      1.84 (1.55-2.23)      2.21 (1.87-2.53)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)
+  anchored classifier | own                   0.94 (0.934-0.947)   0.838 (0.829-0.846)      1.58 (1.55-1.63)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)
+  anchored classifier, long lag | own           1.07 (1.06-1.08)   0.954 (0.949-0.963)      1.72 (1.64-1.78)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)         nan (nan-nan)
+
+psi  (55 units, 1928 transitions in MD, 14 units with a reference time)
+  layer | generator                            events MD/rollout      same, 500 ps lag              deviance     time ratio, 50 ps     time error, 50 ps    time ratio, 500 ps    time error, 500 ps     mean (lowest-highest seed)
+  MD, first 50 ns                                          0.985                 0.951                  4.02                 0.964                 0.218                 0.883                 0.255
+  context prior | pooled                                    1.08                 0.605                  12.3                  1.43                  0.48                 0.708                 0.378
+  context prior, long lag | pooled                          1.97                 0.957                  20.9                  3.88                  1.36                  1.55                 0.563
+  structure classifier | pooled                  1.5 (1.29-1.75)     0.9 (0.834-0.976)        12.6 (12-13.6)      1.45 (1.26-1.82)   0.499 (0.392-0.599)   0.884 (0.788-0.939)   0.474 (0.389-0.565)
+  anchored classifier | pooled                   1.07 (1.01-1.1)   0.681 (0.649-0.698)      13.2 (12.4-13.8)      1.49 (1.41-1.58)   0.554 (0.502-0.636)   0.902 (0.844-0.959)    0.36 (0.329-0.401)
+  anchored classifier, long lag | pooled        1.93 (1.85-2.01)      1.05 (1.02-1.08)      21.3 (20.3-22.5)      3.71 (3.41-4.24)      1.31 (1.23-1.44)      1.86 (1.73-1.99)   0.641 (0.585-0.702)
+  context prior | own                                       1.07                 0.592                  12.3                  1.32                  0.44                 0.676                 0.458
+  context prior, long lag | own                             1.96                 0.944                  20.7                  3.61                  1.28                  1.58                  0.62
+  structure classifier | own                    1.54 (1.36-1.74)   0.902 (0.843-0.966)      12.7 (11.5-13.9)      1.42 (1.21-1.57)   0.418 (0.331-0.523)    0.911 (0.754-1.01)   0.459 (0.371-0.593)
+  anchored classifier | own                      1.08 (1.01-1.1)   0.661 (0.638-0.675)      13.2 (12.6-13.6)      1.46 (1.35-1.64)    0.476 (0.378-0.57)   0.849 (0.763-0.952)    0.398 (0.35-0.438)
+  anchored classifier, long lag | own           1.94 (1.86-2.02)     1.02 (0.993-1.05)      20.8 (19.8-22.1)      3.64 (3.29-3.87)      1.29 (1.19-1.35)      1.85 (1.67-2.02)   0.625 (0.546-0.704)
+
+chi1  (347 units, 74188 transitions in MD, 338 units with a reference time)
+  layer | generator                            events MD/rollout      same, 500 ps lag              deviance     time ratio, 50 ps     time error, 50 ps    time ratio, 500 ps    time error, 500 ps     mean (lowest-highest seed)
+  MD, first 50 ns                                           0.98                 0.995                  1.01                  1.01                 0.205                  1.02                 0.312
+  context prior | pooled                                   0.993                 0.931                  1.58                  1.04                 0.177                 0.936                 0.269
+  context prior, long lag | pooled                          1.12                 0.975                  3.05                  1.19                 0.249                  1.05                  0.27
+  structure classifier | pooled                 1.07 (1.06-1.09)   0.969 (0.958-0.982)      3.01 (2.89-3.11)      1.11 (1.07-1.13)   0.216 (0.196-0.233)     1.02 (0.987-1.07)   0.276 (0.264-0.291)
+  anchored classifier | pooled               0.994 (0.993-0.995)    0.949 (0.948-0.95)      1.61 (1.59-1.64)      1.03 (1.03-1.04)    0.18 (0.173-0.187)   0.981 (0.974-0.986)    0.269 (0.261-0.28)
+  anchored classifier, long lag | pooled        1.13 (1.13-1.13)       0.999 (0.998-1)      3.08 (3.07-3.09)      1.18 (1.17-1.19)   0.245 (0.235-0.254)       1.09 (1.08-1.1)   0.256 (0.249-0.267)
+  context prior | own                                      0.993                 0.931                  1.57                  1.04                  0.19                 0.937                 0.272
+  context prior, long lag | own                             1.12                 0.976                  3.02                  1.17                 0.231                  1.05                 0.257
+  structure classifier | own                    1.07 (1.06-1.09)   0.969 (0.958-0.984)         2.87 (2.75-3)      1.11 (1.07-1.14)   0.214 (0.204-0.224)     1.03 (0.993-1.08)   0.268 (0.253-0.291)
+  anchored classifier | own                  0.994 (0.993-0.995)    0.95 (0.948-0.951)      1.61 (1.59-1.63)      1.03 (1.02-1.04)    0.18 (0.173-0.188)   0.979 (0.963-0.989)   0.263 (0.251-0.269)
+  anchored classifier, long lag | own           1.13 (1.12-1.13)       0.998 (0.996-1)      3.07 (3.05-3.09)       1.19 (1.17-1.2)   0.248 (0.241-0.257)       1.1 (1.09-1.11)    0.257 (0.25-0.263)
+
+chi2  (184 units, 64390 transitions in MD, 175 units with a reference time)
+  layer | generator                            events MD/rollout      same, 500 ps lag              deviance     time ratio, 50 ps     time error, 50 ps    time ratio, 500 ps    time error, 500 ps     mean (lowest-highest seed)
+  MD, first 50 ns                                          0.991                     1                  1.13                  0.98                 0.188                  1.01                  0.23
+  context prior | pooled                                    1.01                 0.933                  6.57                  1.01                 0.148                 0.708                 0.425
+  context prior, long lag | pooled                          1.37                  1.01                  21.6                   1.5                 0.408                 0.993                 0.289
+  structure classifier | pooled              0.941 (0.933-0.954)   0.965 (0.958-0.971)      9.32 (9.02-9.99)   0.898 (0.887-0.917)   0.194 (0.184-0.203)   0.814 (0.799-0.845)   0.276 (0.264-0.299)
+  anchored classifier | pooled                  1.01 (1.01-1.01)   0.964 (0.964-0.965)      6.38 (6.28-6.48)        1 (0.998-1.01)   0.151 (0.145-0.159)    0.846 (0.83-0.861)   0.268 (0.256-0.279)
+  anchored classifier, long lag | pooled        1.37 (1.37-1.37)      1.05 (1.04-1.05)      21.6 (21.5-21.7)      1.51 (1.49-1.55)   0.424 (0.409-0.448)      1.12 (1.12-1.13)   0.273 (0.261-0.278)
+  context prior | own                                       1.01                 0.933                  6.54                  1.02                 0.142                 0.682                 0.434
+  context prior, long lag | own                             1.37                  1.01                  21.3                  1.52                 0.422                 0.989                 0.258
+  structure classifier | own                 0.944 (0.936-0.958)   0.967 (0.959-0.973)      8.77 (8.36-9.36)   0.897 (0.888-0.904)   0.189 (0.175-0.196)   0.805 (0.779-0.831)     0.28 (0.26-0.311)
+  anchored classifier | own                     1.01 (1.01-1.01)   0.966 (0.964-0.968)      6.47 (6.35-6.54)         1.01 (1-1.01)   0.147 (0.145-0.155)     0.85 (0.836-0.86)   0.257 (0.249-0.264)
+  anchored classifier, long lag | own           1.37 (1.37-1.37)      1.05 (1.04-1.05)      21.4 (21.4-21.5)       1.5 (1.47-1.52)   0.417 (0.414-0.422)      1.12 (1.11-1.13)    0.27 (0.267-0.272)
+
+chi3  (57 units, 37684 transitions in MD, 57 units with a reference time)
+  layer | generator                            events MD/rollout      same, 500 ps lag              deviance     time ratio, 50 ps     time error, 50 ps    time ratio, 500 ps    time error, 500 ps     mean (lowest-highest seed)
+  MD, first 50 ns                                              1                     1                  1.17                  1.08                 0.141                  1.02                 0.193
+  context prior | pooled                                   0.996                 0.965                  1.27                  1.02                0.0951                 0.683                 0.381
+  context prior, long lag | pooled                          1.15                 0.986                  12.9                  1.11                 0.198                  0.94                 0.284
+  structure classifier | pooled              0.929 (0.915-0.944)   0.964 (0.959-0.973)      3.74 (3.46-4.12)     0.88 (0.851-0.91)   0.141 (0.124-0.162)    0.696 (0.669-0.74)   0.363 (0.302-0.403)
+  anchored classifier | pooled               0.996 (0.995-0.997)   0.972 (0.971-0.973)      1.24 (1.19-1.26)      1.02 (1.02-1.03) 0.0992 (0.0945-0.104)   0.738 (0.705-0.767)    0.305 (0.266-0.35)
+  anchored classifier, long lag | pooled        1.15 (1.15-1.15)   0.997 (0.996-0.999)      12.8 (12.7-13.1)       1.13 (1.1-1.16)   0.209 (0.201-0.214)    0.96 (0.946-0.964)   0.263 (0.242-0.292)
+  context prior | own                                      0.997                 0.965                  1.24                  1.02                0.0903                 0.688                 0.374
+  context prior, long lag | own                             1.15                 0.987                  12.9                  1.11                 0.219                 0.934                 0.215
+  structure classifier | own                  0.93 (0.914-0.946)   0.965 (0.959-0.974)      3.74 (3.48-4.23)   0.881 (0.839-0.916)    0.14 (0.107-0.176)   0.677 (0.666-0.699)    0.39 (0.358-0.406)
+  anchored classifier | own                  0.998 (0.997-0.999)   0.973 (0.972-0.975)      1.25 (1.22-1.28)      1.03 (1.02-1.03)  0.103 (0.0949-0.114)   0.757 (0.717-0.784)   0.281 (0.244-0.332)
+  anchored classifier, long lag | own           1.15 (1.15-1.15)       0.998 (0.997-1)      12.8 (12.8-12.9)      1.14 (1.14-1.15)   0.203 (0.187-0.217)    0.992 (0.915-1.08)   0.259 (0.246-0.269)
+
+chi4  (20 units, 17992 transitions in MD, 20 units with a reference time)
+  layer | generator                            events MD/rollout      same, 500 ps lag              deviance     time ratio, 50 ps     time error, 50 ps    time ratio, 500 ps    time error, 500 ps     mean (lowest-highest seed)
+  MD, first 50 ns                                          0.987                     1                  0.89                  1.02                 0.127                 0.885                 0.189
+  context prior | pooled                                   0.996                 0.988                  1.45                  1.02                 0.107                 0.678                 0.389
+  context prior, long lag | pooled                          1.11                 0.996                  20.7                  1.05                 0.177                 0.661                 0.436
+  structure classifier | pooled              0.933 (0.915-0.955)     1.02 (0.996-1.04)       2.9 (2.14-3.41)    0.72 (0.708-0.733)    0.329 (0.31-0.346)   0.604 (0.565-0.631)   0.505 (0.461-0.572)
+  anchored classifier | pooled                   0.998 (0.997-1)   0.993 (0.991-0.996)      1.44 (1.32-1.55)         1.03 (1-1.04)   0.114 (0.105-0.129)   0.619 (0.577-0.689)   0.482 (0.373-0.551)
+  anchored classifier, long lag | pooled        1.11 (1.11-1.11)           1 (0.998-1)      21.4 (20.9-21.8)      1.05 (1.05-1.07)   0.181 (0.165-0.208)    0.71 (0.605-0.765)   0.398 (0.297-0.555)
+  context prior | own                                      0.996                 0.991                   1.5                  1.03                 0.103                 0.529                 0.636
+  context prior, long lag | own                             1.11                 0.998                  20.9                  1.04                 0.174                 0.708                 0.484
+  structure classifier | own                 0.932 (0.914-0.957)     1.02 (0.993-1.04)       2.9 (2.23-3.33)   0.716 (0.705-0.735)    0.334 (0.308-0.35)    0.633 (0.58-0.722)   0.461 (0.326-0.544)
+  anchored classifier | own                  0.997 (0.996-0.999)   0.992 (0.991-0.994)       1.43 (1.35-1.5)      1.02 (1.01-1.04)     0.126 (0.12-0.13)    0.629 (0.58-0.662)   0.465 (0.412-0.544)
+  anchored classifier, long lag | own           1.11 (1.11-1.11)           1 (0.999-1)      21.3 (21.1-21.4)      1.04 (1.03-1.05)   0.178 (0.176-0.182)   0.738 (0.685-0.785)   0.417 (0.374-0.487)
+
+peptide slowest timescale, rollout / MD (second 50 ns), peptides with a resolved timescale; MD null (two quarters): median ratio 1.18, median error 0.47, n 66; median MD timescale 1604 ps
+  layer | generator                                     peptides          median ratio          median error        lower quartile        upper quartile
+  context prior | pooled                                      67                 0.538                  0.66                 0.388                 0.858
+  context prior, long lag | pooled                            67                 0.644                 0.574                 0.419                 0.945
+  structure classifier | pooled                       67 (67-67)   0.583 (0.576-0.596)   0.588 (0.545-0.648)   0.366 (0.355-0.378)   0.783 (0.766-0.802)
+  anchored classifier | pooled                        67 (67-67)   0.587 (0.559-0.626)    0.602 (0.574-0.66)   0.393 (0.374-0.412)     0.98 (0.906-1.02)
+  anchored classifier, long lag | pooled              67 (67-67)   0.677 (0.651-0.697)    0.545 (0.51-0.564)   0.486 (0.454-0.514)      1.09 (1.01-1.19)
+  context prior | own                                         67                 0.539                 0.659                 0.371                 0.752
+  context prior, long lag | own                               67                 0.648                 0.521                  0.43                 0.957
+  structure classifier | own                          67 (67-67)   0.584 (0.557-0.601)    0.592 (0.57-0.622)   0.399 (0.393-0.405)   0.869 (0.807-0.998)
+  anchored classifier | own                           67 (67-67)   0.594 (0.575-0.605)   0.623 (0.591-0.642)   0.387 (0.374-0.393)    0.978 (0.939-1.05)
+  anchored classifier, long lag | own                 67 (67-67)   0.679 (0.629-0.724)   0.539 (0.514-0.571)   0.486 (0.448-0.499)      1.07 (0.99-1.11)
+
+wrote exp20_runs/test.json in 1371 s
