@@ -33,7 +33,7 @@ import os
 import time
 import numpy as np
 import torch
-from pep_common import HERE, split, have, fit_states, load, state_of, slow_time, rows
+from pep_common import HERE, SUFFIX, split, have, fit_states, load, assign, slow_time, rows
 from exp18_pooling import records, fit_priors, predict, deviance, fit_shape, LAG
 
 TORS = ["phi", "psi", "chi1", "chi2", "chi3", "chi4"]; NS = 24; AA = "ACDEFGHIKLMNPQRSTVWY"
@@ -48,7 +48,7 @@ def build(names, states):
         a, labs = load(name)
         for j, (p, r, t) in enumerate(labs):
             s = (p - 1) * 6 + TORS.index(t); b = states.get((r, t), {"bounds": []})["bounds"]
-            ang[n, :, s] = a[::LAG, j]; st[n, :, s] = state_of(a[::LAG, j], b); k[n, s] = max(1, len(b))
+            ang[n, :, s] = a[::LAG, j]; st[n, :, s] = assign(a[:, j], states.get((r, t)), LAG); k[n, s] = max(1, len(b))
     seq = np.array([[AA.index(c) for c in name] for name in names])
     return {"names": names, "ang": ang, "st": st, "k": k, "seq": seq}
 
@@ -69,9 +69,9 @@ def mlp(d_in, d_out, width=256, dropout=0.0):
                                torch.nn.Linear(width, width), torch.nn.SiLU(), D(), torch.nn.Linear(width, d_out))
 
 
-def train_structure(Dtr, Dva, K, seed, steps, every, log, width=256, dropout=0.0, wd=0.0):
-    torch.manual_seed(seed); rs = np.random.default_rng(seed)
-    Xtr, Xva = features(Dtr, K), features(Dva, K)
+def train_structure(Dtr, Dva, K, seed, steps, every, log, width=256, dropout=0.0, wd=0.0, feat=None):
+    torch.manual_seed(seed); rs = np.random.default_rng(seed); feat = feat or features
+    Xtr, Xva = feat(Dtr, K), feat(Dva, K)
     ytr, yva = torch.from_numpy(Dtr["st"].astype(np.int64)), torch.from_numpy(Dva["st"].astype(np.int64))
     ktr, kva = torch.from_numpy(Dtr["k"].astype(np.int64)), torch.from_numpy(Dva["k"].astype(np.int64))
     net = mlp(Xtr.shape[-1], NS * K, width, dropout); opt = torch.optim.AdamW(net.parameters(), 1e-3, weight_decay=wd)
@@ -196,7 +196,7 @@ if __name__ == "__main__":
     if a.tune:
         net, best, final, curve = train_structure(build(fit, states), build(val, states), K, 0, a.steps, 500, False, a.width, a.dropout, a.wd)
         print(f"width {a.width} dropout {a.dropout} weight decay {a.wd}: best held-out cross-entropy {best[0]:.5f} at step {best[2]}; curve " + " ".join(f"{v:.4f}" for _, v in curve)); raise SystemExit
-    cfg18 = json.load(open(f"{HERE}/exp18_runs/test.json")); cfg = {t: tuple(v) for t, v in cfg18["config"].items()}; clus = {t: v["clustering"] for t, v in cfg18["train"].items()}
+    cfg18 = json.load(open(f"{HERE}/exp18_runs{SUFFIX}/test.json")); cfg = {t: tuple(v) for t, v in cfg18["config"].items()}; clus = {t: v["clustering"] for t, v in cfg18["train"].items()}
 
     # counted priors (in --dev they are fitted without the held-out peptides, so that the comparison there is fair too)
     prior_names = fit if a.dev else train
@@ -279,7 +279,7 @@ if __name__ == "__main__":
         print(f"  structure classifier seed {seed}: best held-out step {best[2]} of {a.steps} ({best[0]:.5f}; final {curve[-1][1]:.5f})", flush=True)
         out.setdefault("curves", {})[f"structure seed {seed}"] = curve
 
-    os.makedirs(f"{HERE}/exp19_runs", exist_ok=True); json.dump(out, open(f"{HERE}/exp19_runs/{tag}.json", "w"), indent=1)
+    os.makedirs(f"{HERE}/exp19_runs{SUFFIX}", exist_ok=True); json.dump(out, open(f"{HERE}/exp19_runs{SUFFIX}/{tag}.json", "w"), indent=1)
     cols = [("obs_over_pred", "obs/pred"), ("q_low", "rarest quarter"), ("q_high", "commonest quarter"), ("deviance", "deviance"), ("a", "worth (events)"), ("ce", "cross-entropy"), ("time_error", "slow-time error")]
     cell = lambda x: f"{np.mean(x):.3g} ({np.min(x):.3g}-{np.max(x):.3g})".rjust(24)
     for t in sorted(set(tort)):
@@ -293,4 +293,4 @@ if __name__ == "__main__":
                 print(f"  {kind + ', ' + ('early-stopped' if which == 'best' else 'end of training'):38s}" + "".join(cell(v[c[0]]) for c in cols))
         v = {c[0]: np.array([out[f"classifier, structure, anchored | best | seed {s}"][t][c[0]] for s in range(a.seeds)]) for c in cols}
         print(f"  {'structure classifier, anchored':38s}" + "".join(cell(v[c[0]]) for c in cols))
-    print(f"\nwrote exp19_runs/{tag}.json")
+    print(f"\nwrote exp19_runs{SUFFIX}/{tag}.json")

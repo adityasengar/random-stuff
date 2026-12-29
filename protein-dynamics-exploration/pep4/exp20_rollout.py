@@ -12,7 +12,7 @@ Layers
                          multiplied by a factor chosen so that their mean over the frames the
                          rollout itself generates equals the context prior's rate. The factors are
                          set in a calibration rollout and then frozen. No MD of the peptide is used.
-  ..., long lag          MD has memory at 50 ps (re-crossings), so a rollout that reproduces the
+  ..., long lag          MD has memory at 50 ps (Exp 21), so a rollout that reproduces the
                          50 ps rates relaxes too fast. Here the target rates of a unit are the
                          context prior's 50 ps rates times one factor, chosen so that the unit's
                          slowest relaxation time equals that of the context prior fitted to
@@ -29,7 +29,9 @@ Read-outs, the same code for MD and rollouts
   events                 transitions per 100 ns of every unit at 50 ps and at 500 ps lag, MD against
                          the mean over replicas;
   unit time              slowest relaxation time of a unit at lag 50 ps and at lag 500 ps, against
-                         the second 50 ns of MD (units with at least 20 transitions there);
+                         the second 50 ns of MD (units with at least 20 transitions there; at 500 ps
+                         only units whose time at 50 ps over the whole 100 ns is at least 250 ps). A rollout is
+                         read in 50 ns pieces, one per replica and half, and the logs are averaged;
   peptide time           slowest timescale through TICA and a Markov model on torsion features
                          (cluster/kinetics_ratio.py: states fitted on the first 50 ns of MD, the
                          second 50 ns scored, equal lengths), rollout / MD.
@@ -46,7 +48,7 @@ import types
 import warnings
 import numpy as np
 import torch
-from pep_common import HERE, DATA, split, have, fit_states, load, state_of, slow_time, rows
+from pep_common import HERE, DATA, SUFFIX, split, have, fit_states, load, assign, slow_time, rows
 import exp18_pooling
 from exp18_pooling import records, fit_priors, predict, deviance, LAG
 from exp19_classifier import mlp, train_structure, TORS, NS, AA
@@ -57,14 +59,14 @@ torch.set_num_threads(8)
 THREE1 = dict(zip("ARNDCQEGHILKMFPSTWYV", "ALA ARG ASN ASP CYS GLN GLU GLY HIS ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL".split()))
 
 
-def frames(names, states, stride):
-    """Angles (peptides, frames, 24 slots; nan if absent), states (-1 if absent) and states per slot, every `stride` ps."""
-    F = 100000 // stride; ang = np.full((len(names), F, NS), np.nan, np.float32); st = np.full((len(names), F, NS), -1, np.int8); k = np.zeros((len(names), NS), np.int8)
+def frames(names, states, stride, data=None, F=None):
+    """Angles (peptides, frames, 24 slots; nan if absent), states (-1 if absent) and states per slot, every `stride` frames (1 ps apart in the MD files)."""
+    F = F or 100000 // stride; ang = np.full((len(names), F, NS), np.nan, np.float32); st = np.full((len(names), F, NS), -1, np.int8); k = np.zeros((len(names), NS), np.int8)
     for n, name in enumerate(names):
-        a, labs = load(name)
+        a, labs = load(name, data)
         for j, (p, r, t) in enumerate(labs):
             s = (p - 1) * 6 + TORS.index(t); b = states.get((r, t), {"bounds": []})["bounds"]
-            ang[n, :, s] = a[::stride, j]; st[n, :, s] = state_of(a[::stride, j], b); k[n, s] = max(1, len(b))
+            ang[n, :, s] = a[::stride, j][:F]; st[n, :, s] = assign(a[:, j], states.get((r, t)), stride)[:F]; k[n, s] = max(1, len(b))
     return {"names": names, "ang": ang, "st": st, "k": k, "seq": np.array([[AA.index(c) for c in name] for name in names])}
 
 
@@ -147,11 +149,15 @@ def rollout(layer, anchor, gen, tid, D, centre, steps, B, keep, rs):
     P = len(D["k"]); R = P * B; k = np.repeat(D["k"], B, 0).astype(np.int64); pres = k > 0; tid = np.repeat(tid, B, 0); cen = np.repeat(centre, B, 0)
     s = np.repeat(D["st"][:, 0], B, 0).astype(np.int64); a = np.repeat(D["ang"][:, 0], B, 0)
     S = np.zeros((steps + 1, P, B, NS), np.int8); A = np.zeros((steps + 1, P, keep, NS), np.float32); S[0] = s.reshape(P, B, NS); A[0] = a.reshape(P, B, NS)[:, :keep]
+    if hasattr(layer, "reset"):                  # a layer with memory starts every rollout with an empty history
+        layer.reset()
     for t in range(1, steps + 1):
         pr = layer(s, a)
         if anchor is not None:
             pr = anchor(pr, s)
         s2 = (rs.random((R, NS, 1)) > np.cumsum(pr, -1)[..., :-1]).sum(-1)
+        if hasattr(gen, "condition"):            # a generator with memory is shown the frame it continues from (Exp 23)
+            gen.condition(a)
         s = np.where(pres, np.minimum(s2, np.maximum(k, 1) - 1), -1); a = gen.sample(tid, s, pres, cen, rs)
         S[t] = s.reshape(P, B, NS); A[t] = a.reshape(P, B, NS)[:, :keep]
     return S, A
@@ -174,6 +180,23 @@ def unit_times(C, k, lag_ps):
     return out
 
 
+PIECE = 1000                                 # frames in 50 ns, the length of the MD reference
+RESOLVED = 250.0                             # ps: a unit enters the 500 ps comparison only if its time at a 50 ps lag over the whole 100 ns of MD is at least this
+
+
+def piece_times(S, K, k, lag):
+    """Unit relaxation times at the given lag (in steps), read from every replica and every 50 ns piece on its own and
+    combined as the mean of the logs: (peptides, 24). Near the resolution of the lag a shorter trajectory reads a longer
+    time, so a rollout is read in pieces as long as the MD reference instead of pooled (audit, 29 Dec 2026)."""
+    P, B = S.shape[1:3]; logs = []
+    for i in range(len(S) // PIECE):
+        W = S[i * PIECE:(i + 1) * PIECE]; code = W[:-lag].astype(np.int16) * K + W[lag:]
+        C = np.stack([(code == c).sum(0) for c in range(K * K)], -1).reshape(P, B, NS, K, K)
+        logs += [np.log(unit_times(C[:, b], k, lag * LAG)) for b in range(B)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore"); return np.exp(np.nanmean(np.array(logs), 0))
+
+
 def torsion_feats(a):
     a = a[:, np.isfinite(a[0])]
     return np.concatenate([np.sin(a), np.cos(a)], 1).astype(np.float64)
@@ -182,7 +205,7 @@ def torsion_feats(a):
 def read_out(S, A, D, K, B, pep_args=None):
     """Everything that is reported for one rollout (or for a piece of MD passed in the same shape). Events are per 100 ns."""
     k = D["k"]; C1 = count(S, K, 1); C10 = count(S, K, 10)
-    out = {"events": C1 / B * (1999 / (len(S) - 1)), "events500": C10 / B * (1990 / (len(S) - 10)), "t50": unit_times(C1, k, LAG), "t500": unit_times(C10, k, 10 * LAG)}
+    out = {"events": C1 / B * (1999 / (len(S) - 1)), "events500": C10 / B * (1990 / (len(S) - 10)), "t50": piece_times(S, K, k, 1), "t500": piece_times(S, K, k, 10)}
     if pep_args is not None:
         res = []
         for p in range(len(k)):
@@ -205,11 +228,12 @@ def summarise(name, r, md, D, K, out, B):
         if not u.any():
             continue
         valid = u[..., None, None] & off[None, None] & (np.arange(K)[None, None, :, None] < k[..., None, None]) & (np.arange(K)[None, None, None, :] < k[..., None, None])
-        N = md["N"][valid]; m = r["events"][valid] + 0.5 / B
-        d = {"units": int(u.sum()), "events_md": float(N.sum()), "obs_over_pred": float(N.sum() / m.sum()), "deviance": float(np.mean(deviance(N, m))),
+        N = md["N"][valid]; m = r["events"][valid] + 0.5 / B          # the half count per replica only keeps the deviance finite; the totals do not use it
+        d = {"units": int(u.sum()), "events_md": float(N.sum()), "obs_over_pred": float(N.sum() / r["events"][valid].sum()), "deviance": float(np.mean(deviance(N, m))),
              "obs_over_pred_500": float(md["N500"][valid].sum() / r["events500"][valid].sum())}
         for key in ("t50", "t500"):
-            sel = u & np.isfinite(md["ref_" + key]) & md["has_ref"]; x = np.log(r[key][sel] / md["ref_" + key][sel]); ok = np.isfinite(x)
+            sel = u & np.isfinite(md["ref_" + key]) & md["has_ref"] & ((key == "t50") | (md["t50_full"] >= RESOLVED))
+            x = np.log(r[key][sel] / md["ref_" + key][sel]); ok = np.isfinite(x)
             d[key + "_n"] = int(sel.sum()); d[key + "_found"] = int(ok.sum())
             d[key + "_ratio"] = float(np.exp(np.median(x[ok]))) if ok.sum() >= 5 else np.nan; d[key + "_error"] = float(np.median(np.abs(x[ok]))) if ok.sum() >= 5 else np.nan
         res[t] = d
@@ -221,16 +245,15 @@ def summarise(name, r, md, D, K, out, B):
     out[name] = res
 
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--dev", action="store_true"); ap.add_argument("--seeds", type=int, default=5)
-    ap.add_argument("--replicas", type=int, default=16); ap.add_argument("--keep", type=int, default=8); ap.add_argument("--calib", type=int, default=1000)
-    ap.add_argument("--pep_states", type=int, default=20); ap.add_argument("--pep_lag_ps", type=float, default=200.0); a = ap.parse_args()
+def setup(a):
+    """Data, context-prior rates, generators, MD reference and the function that runs and scores one rollout, for the peptides chosen by a.dev."""
     warnings.filterwarnings("ignore"); t0 = time.time()
-    train = have(split("4AA_train.csv")); test = have(split("4AA_test.csv")); states = fit_states(train)
+    esplit = getattr(a, "eval_split", "4AA_test.csv")       # 4AA_val.csv: the 100 peptides of the MDGen validation split, not used by Exp 18 to 21
+    train = have(split("4AA_train.csv")); test = have(split(esplit)); states = fit_states(train)
     K = max(len(s["bounds"]) for s in states.values()); val = train[::10]; fit = [n for n in train if n not in set(val)]
-    ev = val if a.dev else test; src = fit if a.dev else train; tag = "dev" if a.dev else "test"; B = a.replicas; STEPS = 100000 // LAG
-    print(f"{len(ev)} {'held-out training' if a.dev else 'test'} peptides, {B} replicas of {STEPS * LAG / 1000:.0f} ns each, {a.seeds} classifier seeds", flush=True)
-    cfg18 = json.load(open(f"{HERE}/exp18_runs/test.json")); cfg = {t: tuple(v) for t, v in cfg18["config"].items()}
+    ev = val if a.dev else test; src = fit if a.dev else train; tag = "dev" if a.dev else esplit.replace("4AA_", "").replace(".csv", ""); B = a.replicas; STEPS = 100000 // LAG
+    print(f"{len(ev)} {'held-out training' if a.dev else tag} peptides, {B} replicas of {STEPS * LAG / 1000:.0f} ns each, {a.seeds} classifier seeds", flush=True)
+    cfg18 = json.load(open(f"{HERE}/exp18_runs{SUFFIX}/test.json")); cfg = {t: tuple(v) for t, v in cfg18["config"].items()}
 
     De = frames(ev, states, LAG); P = len(ev); pidx = {n: i for i, n in enumerate(ev)}
 
@@ -254,6 +277,8 @@ if __name__ == "__main__":
     q = context_prior(LAG); q500 = context_prior(10 * LAG); slow = np.ones((P, NS))
     for p, s in zip(*np.nonzero(De["k"] >= 2)):
         kk = De["k"][p, s]; t50 = slow_time(matrix(q[p, s, :kk, :kk]), LAG); t500 = slow_time(matrix(q500[p, s, :kk, :kk]), 10 * LAG)
+        if (matrix(q500[p, s, :kk, :kk]) < 0).any():                     # the 500 ps prior of this unit is not a transition matrix (rows above 1): left as it is
+            continue
         if np.isfinite(t50) and np.isfinite(t500) and t500 >= 167:       # a unit faster than this is not resolved at a lag of 500 ps: left as it is
             slow[p, s] = np.clip((1 - np.exp(-LAG / t500)) / (1 - np.exp(-LAG / t50)), 0.1, 2.0)
     qlong = q * slow[..., None, None]
@@ -277,11 +302,14 @@ if __name__ == "__main__":
     Smd = De["st"].transpose(1, 0, 2)[:, :, None, :]; h = STEPS // 2
     Cb = count(Smd[h:], K, 1); offd = ~np.eye(K, dtype=bool); full = read_out(Smd, None, De, K, 1)
     md = {"N": full["events"], "N500": full["events500"], "ref_t50": unit_times(Cb, De["k"], LAG), "ref_t500": unit_times(count(Smd[h:], K, 10), De["k"], 10 * LAG),
-          "has_ref": (Cb * offd).sum((-1, -2)) >= 20}
+          "has_ref": (Cb * offd).sum((-1, -2)) >= 20, "t50_full": unit_times(count(Smd, K, 1), De["k"], LAG)}
     pep_args = types.SimpleNamespace(md_dt_ps=float(LAG), md_stride=1, gen_dt_ps=float(LAG), block_ps=12500.0, fit="first", tica_lag_ps=a.pep_lag_ps,
                                      lag_ps=a.pep_lag_ps, states=a.pep_states, bootstrap=0)
-    out = {}
-    summarise("MD, first 50 ns", read_out(Smd[:h], None, De, K, 1), md, De, K, out, 1)
+    out = {}; second = read_out(Smd[h:], None, De, K, 1)
+    summarise("MD, first 50 ns", read_out(Smd[:h], None, De, K, 1), dict(md, N=second["events"], N500=second["events500"]), De, K, out, 1)
+    tot = {}; summarise("whole", full, md, De, K, tot, 1)
+    for t in out["MD, first 50 ns"]:             # two halves of 50 ns: a deviance here would not be comparable with that of 100 ns rollouts
+        out["MD, first 50 ns"][t]["deviance"] = float("nan"); out["MD, first 50 ns"][t]["events_md"] = tot["whole"][t]["events_md"]
 
     def run(name, layer, anchor, gname, seed):
         gen, tid = gens[gname]; gen.misses = gen.draws = 0; rs = np.random.default_rng(1000 + seed)
@@ -290,35 +318,48 @@ if __name__ == "__main__":
         S, A = rollout(layer, anchor, gen, tid, De, centre, STEPS, B, a.keep, rs)
         r = read_out(S, A, De, K, B, pep_args); summarise(name, r, md, De, K, out, B)
         out[name]["fallback"] = gen.misses / max(gen.draws, 1)
+        if name == "context prior | pooled | seed 0":
+            # noise floor of every read-out when the model is exactly right: replica 0 of this rollout plays the MD, the others the rollout
+            D0 = dict(De, ang=A[1:, :, 0].transpose(1, 0, 2)); S0 = S[1:, :, :1]; f0 = read_out(S0, None, De, K, 1); C0 = count(S0[h:], K, 1)
+            md0 = {"N": f0["events"], "N500": f0["events500"], "ref_t50": piece_times(S0[h:], K, De["k"], 1), "ref_t500": piece_times(S0[h:], K, De["k"], 10), "has_ref": (C0 * offd).sum((-1, -2)) >= 20, "t50_full": unit_times(count(S0, K, 1), De["k"], LAG)}
+            summarise("same model", read_out(S[:, :, 1:], A[:, :, 1:], D0, K, B - 1, pep_args), md0, D0, K, out, B - 1)
         if "null" not in out:
             pp = r["pep"]; ok = (pp[:, 3] > 0) & np.isfinite(pp[:, 1]) & (pp[:, 1] > 0)
             out["null"] = {"n": int(ok.sum()), "ratio": float(np.exp(np.median(np.log(pp[ok, 1])))), "error": float(np.median(np.abs(np.log(pp[ok, 1])))),
                            "insample": float(np.nanmedian(pp[pp[:, 3] > 0, 2])), "t1_md_ps_median": float(np.nanmedian(pp[pp[:, 3] > 0, 4]))}
         print(f"  {name}: done at {time.time() - t0:.0f} s; unseen state combinations in {100 * out[name]['fallback']:.2f}% of residue draws", flush=True)
+    return types.SimpleNamespace(**locals())
 
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--dev", action="store_true"); ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--replicas", type=int, default=16); ap.add_argument("--keep", type=int, default=8); ap.add_argument("--calib", type=int, default=1000)
+    ap.add_argument("--steps", type=int, default=10000); ap.add_argument("--pep_states", type=int, default=20); ap.add_argument("--pep_lag_ps", type=float, default=200.0)
+    ap.add_argument("--eval_split", default="4AA_test.csv"); a = ap.parse_args()
+    c = setup(a); gens, q, qlong, De, K, B, run, fit, val, states, out, tag, t0 = (getattr(c, n) for n in "gens q qlong De K B run fit val states out tag t0".split())
     for g in gens:
         run(f"context prior | {g} | seed 0", prior_layer(q, De["k"], B), None, g, 0)
         run(f"context prior, long lag | {g} | seed 0", prior_layer(qlong, De["k"], B), None, g, 0)
-    os.makedirs(f"{DATA}/exp20_nets", exist_ok=True); Df = Dv = None
+    os.makedirs(f"{DATA}/exp20_nets{SUFFIX}", exist_ok=True); Df = Dv = None
     for seed in range(a.seeds):
-        path = f"{DATA}/exp20_nets/structure_seed{seed}.pt"; net = mlp(80 + 3 * NS + NS * K, NS * K, 256, 0.3)
+        path = f"{DATA}/exp20_nets{SUFFIX}/structure_seed{seed}.pt"; net = mlp(80 + 3 * NS + NS * K, NS * K, 256, 0.3)
         if os.path.exists(path):
             net.load_state_dict(torch.load(path))
         else:
             if Df is None:
                 Df, Dv = frames(fit, states, LAG), frames(val, states, LAG)
-            net, best, final, curve = train_structure(Df, Dv, K, seed, 10000, 500, False, 256, 0.3, 0.01); net.load_state_dict(best[1]); torch.save(best[1], path)
+            net, best, final, curve = train_structure(Df, Dv, K, seed, a.steps, 500, False, 256, 0.3, 0.01); net.load_state_dict(best[1]); torch.save(best[1], path)
             print(f"  trained structure classifier seed {seed}: held-out cross-entropy {best[0]:.5f} at step {best[2]}", flush=True)
         for g in gens:
             run(f"structure classifier | {g} | seed {seed}", net_layer(net, De, K, B), None, g, seed)
             run(f"anchored classifier | {g} | seed {seed}", net_layer(net, De, K, B), Anchor(q, B), g, seed)
             run(f"anchored classifier, long lag | {g} | seed {seed}", net_layer(net, De, K, B), Anchor(qlong, B), g, seed)
-    os.makedirs(f"{HERE}/exp20_runs", exist_ok=True); json.dump(out, open(f"{HERE}/exp20_runs/{tag}.json", "w"), indent=1)
+    os.makedirs(f"{HERE}/exp20_runs{SUFFIX}", exist_ok=True); json.dump(out, open(f"{HERE}/exp20_runs{SUFFIX}/{tag}.json", "w"), indent=1)
 
     def cell(vals):
         v = np.array(vals, float)
         return (f"{np.nanmean(v):.3g}" if len(v) == 1 else f"{np.nanmean(v):.3g} ({np.nanmin(v):.3g}-{np.nanmax(v):.3g})").rjust(22)
-    names = ["MD, first 50 ns"] + [f"{l} | {g}" for g in gens for l in ("context prior", "context prior, long lag", "structure classifier", "anchored classifier", "anchored classifier, long lag")]
+    names = ["MD, first 50 ns", "same model"] + [f"{l} | {g}" for g in gens for l in ("context prior", "context prior, long lag", "structure classifier", "anchored classifier", "anchored classifier, long lag")]
     get = lambda nm, t, c: [out[nm][t][c]] if nm in out else [out[f"{nm} | seed {s}"][t][c] for s in range(a.seeds if not nm.startswith("context") else 1) if t in out[f"{nm} | seed {s}"]]
     cols = [("obs_over_pred", "events MD/rollout"), ("obs_over_pred_500", "same, 500 ps lag"), ("deviance", "deviance"), ("t50_ratio", "time ratio, 50 ps"), ("t50_error", "time error, 50 ps"), ("t500_ratio", "time ratio, 500 ps"), ("t500_error", "time error, 500 ps")]
     for t in TORS:
@@ -329,9 +370,9 @@ if __name__ == "__main__":
         print(f"  {'layer | generator':40s}" + "".join(f"{c[1]:>22s}" for c in cols) + "     mean (lowest-highest seed)")
         for nm in names:
             print(f"  {nm:40s}" + "".join(cell(get(nm, t, c[0])) for c in cols))
-    print(f"\npeptide slowest timescale, rollout / MD (second 50 ns), peptides with a resolved timescale; MD null (two quarters): "
+    print(f"\npeptide slowest timescale, rollout / MD (second 50 ns), peptides with a resolved timescale; two quarters of MD against each other: "
           f"median ratio {out['null']['ratio']:.2f}, median error {out['null']['error']:.2f}, n {out['null']['n']}; median MD timescale {out['null']['t1_md_ps_median']:.0f} ps")
     print(f"  {'layer | generator':40s}" + "".join(f"{c:>22s}" for c in ("peptides", "median ratio", "median error", "lower quartile", "upper quartile")))
     for nm in names[1:]:
         print(f"  {nm:40s}" + "".join(cell(get(nm, "peptide", c)) for c in ("n", "ratio", "error", "q25", "q75")))
-    print(f"\nwrote exp20_runs/{tag}.json in {time.time() - t0:.0f} s")
+    print(f"\nwrote exp20_runs{SUFFIX}/{tag}.json in {time.time() - t0:.0f} s")

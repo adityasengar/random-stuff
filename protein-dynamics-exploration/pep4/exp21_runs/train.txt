@@ -1,0 +1,11 @@
+150 training peptides. Median over units of (50 ps Markov model, simulated) / MD for the unit's relaxation time at a 500 ps lag; equal lengths (50 ns).
+In brackets: units x halves that gave a value, and the median number of states of the model.
+
+model                                                    psi                  chi1                  chi2                  chi3
+unit alone, basin states                        0.47 (32; 2)         0.90 (299; 3)         0.73 (124; 2)                     -
+unit alone, cores of 2.0 kT                     0.53 (32; 2)         0.88 (299; 3)         0.82 (124; 2)                     -
+unit alone, cores of 1.0 kT                     0.61 (32; 2)         0.90 (299; 3)         0.79 (124; 2)                     -
+unit alone, cores of 0.5 kT                     0.63 (32; 2)         0.87 (299; 3)         0.83 (123; 2)                     -
+unit and its residue                           0.63 (32; 16)         0.92 (299; 6)         0.84 (124; 6)                     -
+unit and its residue, finer states             0.60 (32; 16)         0.93 (299; 8)        0.86 (124; 11)                     -
+unit and the whole peptide                    0.85 (32; 154)       0.99 (299; 178)       0.97 (124; 242)                     -

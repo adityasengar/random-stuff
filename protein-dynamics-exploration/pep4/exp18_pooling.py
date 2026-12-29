@@ -35,7 +35,7 @@ import os
 import numpy as np
 from scipy.optimize import minimize_scalar
 from scipy.special import gammaln
-from pep_common import HERE, split, have, fit_states, units, counts, rows, slow_time
+from pep_common import HERE, SUFFIX, split, have, fit_states, units, counts, rows, slow_time
 
 LAG = 50                                     # ps; frames are 1 ps apart
 HALF = 50000                                 # frames in each half
@@ -250,6 +250,6 @@ if __name__ == "__main__":
             res["test"].setdefault(t, {}).setdefault("time_error", {})[str(T)] = {"n_ref": int(len(sel)), "defined": float(okc.mean()), **err}
             allerr = {m: float(np.nanmedian(np.abs(np.log(est[m] / ref[sel])))) for m in methods if m != "counts"}
             res["test"][t]["time_error"][str(T)]["all_units"] = allerr
-    os.makedirs(f"{HERE}/exp18_runs", exist_ok=True)
-    json.dump(res, open(f"{HERE}/exp18_runs/{tag}.json", "w"), indent=1)
-    print(f"\nwrote exp18_runs/{tag}.json")
+    os.makedirs(f"{HERE}/exp18_runs{SUFFIX}", exist_ok=True)
+    json.dump(res, open(f"{HERE}/exp18_runs{SUFFIX}/{tag}.json", "w"), indent=1)
+    print(f"\nwrote exp18_runs{SUFFIX}/{tag}.json")

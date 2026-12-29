@@ -11,10 +11,16 @@ import os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+DATA = os.environ.get("PEP_DATA") or os.path.join(HERE, "data")     # PEP_DATA: torsion files kept elsewhere (cluster scratch)
 NBINS = 72                                   # 5-degree bins
 # torsions that shift by 180 degrees when two equivalent atoms swap labels: analysed at doubled angle
 SYMMETRIC = {("PHE", "chi2"), ("TYR", "chi2"), ("ASP", "chi2"), ("GLU", "chi3")}
+# Core-set states (set PEP_CORE to a number of kT to switch them on). The core of a state is the part of its basin
+# within that many kT of the basin minimum. A frame takes the state of the last core its torsion visited, so a brief
+# excursion over a boundary that returns without reaching the other core is not counted as a transition.
+CORE = float(os.environ.get("PEP_CORE", "0")) or None
+# appended to the names of run directories, so that several versions are kept (PEP_TAG: any label, e.g. "all" for a run on all training peptides)
+SUFFIX = ("_core" if CORE else "") + ("_" + os.environ["PEP_TAG"] if os.environ.get("PEP_TAG") else "")
 
 
 def split(name):
@@ -25,9 +31,9 @@ def have(names):
     return [n for n in names if os.path.exists(f"{DATA}/{n}.npz")]
 
 
-def load(name):
+def load(name, data=None):
     """Angles in radians (frames x torsions, frames 1 ps apart) and one (position, residue, torsion) per column."""
-    z = np.load(f"{DATA}/{name}.npz")
+    z = np.load(f"{data or DATA}/{name}.npz")
     labs = [(int(p), r, t) for p, r, t in (l.split(":") for l in z["labels"])]
     ang = z["ang"].astype(np.float32)
     for j, (p, r, t) in enumerate(labs):
@@ -70,8 +76,23 @@ def state_of(x, bounds):
     return (np.searchsorted(np.array(bounds), b, side="right") % len(bounds)).astype(np.int8)
 
 
-def fit_states(names, min_depth=2.0):
+def assign(x, st, stride=1):
+    """State of each frame of a torsion sampled every 1 ps: by basin, or by the last core visited if the states have cores."""
+    if st is None or len(st["bounds"]) < 2:
+        return np.zeros(len(x[::stride]), np.int8)
+    if st.get("core") is None:
+        return state_of(x[::stride], st["bounds"])
+    c = st["core"][np.clip(((x + np.pi) / (2 * np.pi) * NBINS).astype(int), 0, NBINS - 1)]
+    seen = np.flatnonzero(c >= 0)
+    if len(seen) == 0:
+        return state_of(x[::stride], st["bounds"])
+    last = np.maximum.accumulate(np.where(c >= 0, np.arange(len(c)), seen[0]))     # frames before the first core take that core
+    return c[last][::stride].astype(np.int8)
+
+
+def fit_states(names, min_depth=2.0, core=-1.0):
     """Pooled histogram and state boundaries for every (residue type, torsion) seen in the given peptides."""
+    core = CORE if core == -1.0 else core
     H = {}
     for n in names:
         ang, labs = load(n)
@@ -83,8 +104,25 @@ def fit_states(names, min_depth=2.0):
         b = np.arange(NBINS); s = state_of(-np.pi + (b + 0.5) * 2 * np.pi / NBINS, bounds)
         pop = np.array([h[s == i].sum() for i in range(max(1, len(bounds)))]) / h.sum()
         centre = [float(np.degrees(-np.pi + (b[s == i][np.argmin(F[s == i])] + 0.5) * 2 * np.pi / NBINS)) for i in range(max(1, len(bounds)))]
-        out[key] = {"bounds": bounds, "pop": pop, "centre": centre}
+        cb = None
+        if core and len(bounds) >= 2:
+            cb = np.full(NBINS, -1, np.int8)
+            for i in range(len(bounds)):
+                cb[(s == i) & (F <= F[s == i].min() + core)] = i
+        out[key] = {"bounds": bounds, "pop": pop, "centre": centre, "core": cb}
     return out
+
+
+def save_states(states, path):
+    import json
+    json.dump({f"{r}:{t}": {"bounds": [int(b) for b in v["bounds"]], "pop": [float(x) for x in v["pop"]], "centre": v["centre"],
+                           "core": None if v.get("core") is None else [int(c) for c in v["core"]]} for (r, t), v in states.items()}, open(path, "w"), indent=0)
+
+
+def load_states(path):
+    import json
+    return {tuple(k.split(":")): {"bounds": v["bounds"], "pop": np.array(v["pop"]), "centre": v["centre"],
+                                  "core": None if v["core"] is None else np.array(v["core"], np.int8)} for k, v in json.load(open(path)).items()}
 
 
 def units(name, states):
@@ -99,7 +137,7 @@ def units(name, states):
         if st is None or len(st["bounds"]) < 2:
             continue
         out.append({"pep": name, "pos": p, "res": r, "tor": t, "left": name[p - 2] if p > 1 else "-", "right": name[p] if p < 4 else "-",
-                    "k": len(st["bounds"]), "d": state_of(ang[:, j], st["bounds"])})
+                    "k": len(st["bounds"]), "d": assign(ang[:, j], st)})
     return out
 
 

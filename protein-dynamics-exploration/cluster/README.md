@@ -173,3 +173,16 @@ listed: the four `.cuda()` calls, `map_location='cpu'` when loading the checkpoi
 precision in the adaptive solver, because the Apple GPU has no 64-bit floats. The last one changes
 the sampler from the published pipeline, which adds a confound to a test of the published model.
 The analysis script runs on a Mac without changes.
+
+
+## Jobs (written 29 Dec 2026, none run)
+
+Three job scripts, each with SLURM headers and also runnable with `bash`. Set the partition and account for the cluster, `REPO` to this repository's `protein-dynamics-exploration` folder and `WORK` to a scratch directory. None has been executed: the commands were checked against the MDGen repository and the Hugging Face listings only, and the run times are estimates.
+
+| Script | What it does | Estimated cost |
+|---|---|---|
+| `job1_mdgen_baseline.sbatch` | The steps above for all 100 test peptides, three independent generations, then the peptide-level ratio (`kinetics_ratio.py`) and the per-torsion read-outs of Exp 20 (`pep4/exp20_external.py`) | 2 to 4 GPU-hours per generation, 30 GB of disk |
+| `job2_long_md.sbatch` | 1 microsecond of MD for 17 test peptides (every sixth in alphabetical order) with MDGen's own simulation script, started from the public structures; torsions saved every 1 ps | About one GPU-day per peptide (not measured) |
+| `job3_all_training_peptides.sbatch` | Exp 18 to 20 on all 3,109 training peptides; results go to `pep4/exp18_runs_all` and so on | 720 GB of download passing through, 10 GB kept; a few hours of compute |
+
+`pep4/exp20_external.py` was checked on MD replayed as if it were generated: the MD itself gives 1.00 on every read-out, and MD played at double speed gives relaxation times of 0.50 to 0.56 of the reference on chi1 to chi3 at a 50 ps lag.

@@ -1,6 +1,6 @@
 # Generative protein dynamics: exploration
 
-Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there). Experiments 18 to 20 use public tetrapeptide MD and no emulator.
+Experiments to choose a research direction. For a one-page summary of what was tried, what failed and what comes next, see `HANDOFF.md`. Experiments 1 to 16 use the same toy test bed; Experiment 17 moves to a real molecule (alanine dipeptide, described there). Experiments 18 to 23 use public tetrapeptide MD and no trained emulator.
 
 - **"MD"**: overdamped Langevin dynamics in a 2D potential. Default is a three-well potential (slowest relaxation time about 89 to 92 time units depending on the read-out lag, second about 2.2; Exp 10 onward uses 92).
 - **"Emulator"**: a small neural network trained to sample `x(t + lag)` given `x(t)`. Two classes: a mixture-density network and a flow-matching model.
@@ -546,7 +546,7 @@ First test on public peptide MD, and the first with no emulator in it. Everythin
 
 **Design, fixed on the training peptides before the test peptides were read** (`exp18_explore.py`; rehearsal with every fifth training peptide held out, `exp18_pooling.py --dev`):
 
-- Lag 50 ps: phi units read the same from 5 ps on; chi1 reads 0.98 of its lag-100 value; psi and chi2 are not Markovian as single torsions (0.85 to 0.88) and are secondary.
+- Lag 50 ps: phi units read the same from 5 ps on; chi1 reads 0.98 of its lag-100 value; psi and chi2 are not Markovian as single torsions (0.85 to 0.88) and are secondary; by the same measure chi3 reads 0.91 and chi4 0.77, and their median relaxation times at a 50 ps lag (53 and 30 ps) are at or below the lag.
 - Two priors per cell (residue type, torsion, from-state, to-state), fitted on training peptides only: the pooled rate of the cell ("type"), and a ridge Poisson regression on position and neighbour class ("context"; coding and penalty chosen by cross-validation inside the training set).
 - Events of one trajectory are clustered: the two halves of a trajectory differ more than Poisson counts would, by a factor c = 1.4 (chi1), 1.7 (chi2), 2.0 (phi), 5.2 (psi), 1.0 (chi3, chi4). Counts are divided by c where they are combined with a prior.
 - Prior strength a: rates of the units of a cell are Gamma-distributed around the prior with shape a, fitted on out-of-fold training predictions. a is the number of independent events the prior is worth.
@@ -573,6 +573,9 @@ First test on public peptide MD, and the first with no emulator in it. Everythin
 | chi1 | 18 | 4.1 | 38 | 68 |
 | chi2 | 60 | 7.4 | 68 | 22 |
 | chi3 | 124 | 59 | 556 | 430 |
+| chi4 | | 371 | 568 | 91 |
+
+Re-estimated on the test peptides the type prior is worth 5.6 (chi2) and 76 (chi4) events, so the gain from context there is 4 times for chi2 and none to speak of for chi4. The median-events column is from the training peptides.
 
 Calibration on the test peptides (observed events / predicted, whole test set): 0.98 to 1.03 for the type prior on phi and all chi; for the context prior 0.99 to 1.01 on chi and 0.87 on phi. Within phi the context prior is over-spread: the quarter of transitions it predicts rarest fire 2.4 times more often than predicted, the quarter it predicts most frequent 0.61 times.
 
@@ -580,12 +583,12 @@ Calibration on the test peptides (observed events / predicted, whole test set): 
 
 | Torsion (units) | Counts, 2 ns | 5 ns | 10 ns | 20 ns | 50 ns | Type prior | Context prior | Shrunk to context, 50 ns |
 |---|---|---|---|---|---|---|---|---|
-| chi1 (338) | 1.01 | 0.62 | 0.41 | 0.28 | 0.21 | 0.33 to 0.35 | 0.17 to 0.18 | 0.18 |
-| chi2 (175) | 0.67 | 0.48 | 0.34 | 0.21 | 0.19 | 0.21 to 0.24 | 0.14 to 0.17 | 0.14 |
-| chi3 (57) | 0.45 | 0.32 | 0.21 | 0.16 | 0.14 | 0.11 to 0.12 | 0.10 to 0.13 | 0.10 |
+| chi1 (338) | 1.01 | 0.62 | 0.41 | 0.28 | 0.21 | 0.33 | 0.18 | 0.18 |
+| chi2 (175) | 0.67 | 0.48 | 0.34 | 0.21 | 0.19 | 0.23 | 0.15 | 0.14 |
+| chi3 (57) | 0.45 | 0.32 | 0.21 | 0.16 | 0.14 | 0.11 | 0.10 | 0.10 |
 | phi (0 of 275) | no reference | | | | | | | |
 
-At 2 ns per-peptide counts give a value for only 86% (chi1) and about three quarters (chi2, chi3) of these units; the priors always do.
+At 2 ns per-peptide counts give a value for only 86% (chi1) and about three quarters (chi2, chi3) of these units; the priors always do. The prior columns are over all units with a reference (correction, audit of 29 Dec 2026: they were first given as ranges, which came from scoring the priors only on the units where the counts at each length gave a value).
 
 **Held-out counts of phi transitions** (mean Poisson deviance of the second-half counts; lower is better; transitions whose start state was visited in both windows)
 
@@ -598,10 +601,10 @@ At 2 ns per-peptide counts give a value for only 86% (chi1) and about three quar
 
 **Findings**
 
-- **Side-chain rates are predictable across peptides.** From other peptides alone, the context prior gives a chi1 unit's slowest relaxation time with a median error of 0.17 to 0.18, where 50 ns of the peptide's own MD gives 0.21 and 10 ns gives 0.41. The reference is itself 50 ns, so 0.17 is at its noise and the prior's own error is not resolved. The same holds for chi2 and chi3.
-- **Context is most of it.** Position and neighbour class make the prior about nine times stronger than residue type alone for chi1, chi2 and chi3 (4 to 38, 7 to 68, 59 to 556 events). Coding the neighbour as one of 20 residues was not better than 8 classes with 400 peptides.
+- **Side-chain rates are predictable across peptides.** From other peptides alone, the context prior gives a chi1 unit's slowest relaxation time with a median error of 0.18, where 50 ns of the peptide's own MD gives 0.21 and 10 ns gives 0.41. The reference is itself 50 ns, so 0.18 is at its noise and the prior's own error is not resolved. On the rehearsal with held-out training peptides the two tied on chi1 (0.20 against 0.20), so "matches or beats 50 ns" is the supported wording. The same holds for chi2 and chi3.
+- **Context is most of it.** Position and neighbour class make the prior about nine times stronger than residue type alone for chi1, chi2 and chi3 when fitted on the training peptides (4 to 38, 7 to 68, 59 to 556 events). Re-estimated on the test peptides the factor is 15 (chi1), 4 (chi2), 7.5 (chi3) and 1.2 (chi4). Coding the neighbour as one of 20 residues was not better than 8 classes with 400 peptides, except for psi, where it was chosen.
 - **Backbone flips are weakly predictable, and nothing else is available for them.** The prior is worth about 5 to 6 independent events per transition, where 100 ns of the peptide's own MD holds a median of 1 (clustered) event. It predicts held-out phi counts better than per-peptide counts at every budget up to 50 ns (deviance 1.51 against 2.35). Its ranking within phi is poor (over-spread), so most of that comes from the pooled level, not from telling peptides apart.
-- **Shrinking counts toward the prior is never worse than either alone by more than noise**, and gains little here: where the prior is strong (chi) it already matches 50 ns, and where data are scarce (phi) there is almost nothing to shrink.
+- **Shrinking counts toward the prior is never clearly worse than either alone** (the largest adverse case is psi at 50 ns, 0.32 against 0.24 on 14 units; no noise estimate exists for this comparison), and gains little here: where the prior is strong (chi) it already matches 50 ns, and where data are scarce (phi) there is almost nothing to shrink.
 - **The go/no-go question is answered yes**, with a limit: pooling carries real information about rates of unseen peptides. For the process that is slowest in most of these peptides it is the only information there is, and this data set cannot say how good it is.
 
 **Caveats**
@@ -617,7 +620,7 @@ At 2 ns per-peptide counts give a value for only 86% (chi1) and about three quar
 Same data, units, states and lag as Exp 18 (`pep4/exp19_classifier.py`). Exp 18 compared the pooled prior only with per-peptide counts. This compares it with a learned layer of the kind ProtWorld uses. No predictor sees any MD outcome of a test peptide.
 
 - **Type prior, context prior**: the counted priors of Exp 18, unchanged.
-- **Context classifier**: a 256 x 3 network on the same information as the context prior (residue, torsion, current state, position, both neighbours as residues), trained by cross-entropy.
+- **Context classifier**: a 256 x 3 network on the context (residue, torsion, current state, position, both neighbours as residues), trained by cross-entropy. This is slightly more than the context prior gets, which codes the neighbours as 8 classes for every torsion except psi.
 - **Structure classifier**: a 256 x 3 network on the peptide's sequence and current conformation (sine and cosine of all torsions, and their states), predicting the next state of every unit. It is evaluated along the test peptide's own MD frames: it sees each frame, not what follows.
 - **Anchored structure classifier**: the same network, with each unit's transition probabilities rescaled so that their sum over the frames equals the context prior's expected count. The network decides when a transition happens, the counted prior how often.
 
@@ -645,7 +648,7 @@ Training: 360 of the 400 training peptides, 40 held out for early stopping (the 
 | phi | 0.00881 | 0.00850 | 0.00848 | 0.00861 | 0.00849 |
 | psi | 0.0829 | 0.0799 | 0.0775 | 0.0665 | 0.0700 |
 
-Seed ranges of the cross-entropies are at most 0.001 (chi, psi) and 0.0001 (phi).
+Seed ranges of the cross-entropies are at most 0.003 (structure classifier on chi4), otherwise 0.002 or less, and 0.0001 on phi. The anchored classifier is below the plain one on all four chi with seed ranges that do not overlap.
 
 **Slowest relaxation time of a unit**, median absolute log error against the second 50 ns (the structure classifier's rates are its mean prediction over the first 50 ns of frames). For scale, 50 ns of the peptide's own MD gives 0.21 (chi1), 0.19 (chi2), 0.14 (chi3) in Exp 18.
 
@@ -660,11 +663,11 @@ Seed ranges of the cross-entropies are at most 0.001 (chi, psi) and 0.0001 (phi)
 **Findings**
 
 - **Given the same information, counting and learning are about equal.** The context classifier and the context prior agree on totals and on relaxation times. The counted prior has the lower deviance on the side chains (1.96 against 2.38 on chi1, 1.35 against 1.85 on chi3); the classifier is slightly better on phi and clearly better on psi. So the case for a counted layer is not that counting beats a network.
-- **The structure classifier has the best cross-entropy and the worst rates.** Seeing the conformation lowers its cross-entropy on every side-chain torsion and on psi. On the same test peptides its expected number of events is off by 5 to 11% on chi1, chi3 and chi4 and by a factor of 1.6 on backbone flips (too few), its deviance is 1.4 to 2.9 times the context prior's on the side chains, and its relaxation-time error is higher on every chi (0.22 against 0.18 on chi1, 0.25 against 0.11 on chi4). On the one-seed rehearsal with held-out training peptides the untuned network over-predicted flips instead (0.70), so the direction is not stable. This is the earlier finding (Exp 7, 17) on real, unseen peptides: the training loss does not show the rate error.
+- **On the side chains the structure classifier has the best cross-entropy and the worst rates.** Seeing the conformation lowers its cross-entropy on every side-chain torsion and on psi. (Narrowed after the audit of 29 Dec 2026. On psi it also has the best deviance and relaxation error, so "worst rates" does not hold there. On chi2 its totals are right. On phi, where its totals are furthest off, its cross-entropy is also worse than the context models', 0.00861 against 0.00850 and 0.00848, so there the loss does show it.) On the same test peptides its expected number of events is off by 5 to 11% on chi1, chi3 and chi4 and by a factor of 1.6 on backbone flips (too few), its deviance is 1.4 to 2.9 times the context prior's on the side chains, and its relaxation-time error is higher on every chi (0.22 against 0.18 on chi1, 0.25 against 0.11 on chi4). On the one-seed rehearsal with held-out training peptides the network without dropout over-predicted flips instead (0.70) and had side-chain totals within 2%, so the sign and size of the error depend on the regularisation: this is a result for one small network chosen by 0.0003 nats of held-out cross-entropy. This is the earlier finding (Exp 7, 17) on real, unseen peptides: the training loss does not show the rate error.
 - **Anchoring gives the best cross-entropy on all four side-chain torsions** (0.355, 0.447, 0.759, 0.882), better than the classifier and the prior it is built from, with the prior's rates by construction. On phi it equals the prior. On psi it is worse than the plain classifier (0.0700 against 0.0665), because the counted prior is poor there: psi as a single torsion is not a good unit.
-- On backbone flips nothing separates the predictors well: 727 events, no reference time, and the context prior itself over-predicts by 13% (0.87).
+- On backbone flips there is no reference time, but the event totals do separate the predictors: with 727 events and a clustering factor of about 2 the sampling error of the total is about 5%, so the structure classifier's 1.62 is far outside it and the context prior's 0.87 is a real, mild over-prediction. (An earlier version said nothing separates the predictors there.)
 
-**What this suggests for the method.** Split the kinetic layer in two: how often a transition happens (a pooled, context-level rate model that can be counted, calibrated, shrunk toward the system's own counts and given an uncertainty) and when it happens (a structure-conditional network). The network is then constrained to reproduce the rate model's expected counts. Here that was done after training, by rescaling; doing it inside training is untested. The same formula is the multiplicative constraint layer of climate emulators (Harder et al., arXiv 2208.05424; ACE2's moisture corrector) and the multiplicative adjustment of a classifier to a known class distribution (Heiser et al., arXiv 2111.02529). The closest work in MD constrains one LSTM's mean number of transitions on one system (Tsai et al., arXiv 2203.00597). The combination in a transferable emulator was not found; see `HANDOFF.md`, "Novelty check of the anchored layer".
+**What this suggests for the method.** Split the kinetic layer in two: how often a transition happens (a pooled, context-level rate model that can be counted, calibrated, shrunk toward the system's own counts and given an uncertainty) and when it happens (a structure-conditional network). The network is then constrained to reproduce the rate model's expected counts. Here that was done after training, by rescaling; doing it inside training is untested. Close relatives are the multiplicative constraint layer of climate downscaling (Harder et al., arXiv 2208.05424), ACE2's moisture corrector, and the multiplicative adjustment of a classifier to a known class distribution (Kull & Flach 2015; Heiser et al., arXiv 2111.02529). Those rescale all classes and renormalise; here the off-diagonal probabilities are rescaled and the diagonal takes the remainder. The closest work in MD constrains one LSTM's mean number of transitions on one system (Tsai et al., arXiv 2203.00597). The combination in a transferable emulator was not found; see `HANDOFF.md`, "Novelty check of the anchored layer".
 
 **Caveats**
 
@@ -673,67 +676,239 @@ Seed ranges of the cross-entropies are at most 0.001 (chi, psi) and 0.0001 (phi)
 - Anchoring uses the number of frames a test trajectory spends in each state. In a rollout that number is not known in advance; the constraint would have to hold in expectation.
 - Only units with at least 20 transitions in the second half have a reference time, so backbone flips are judged on counts alone.
 - The "events the predictor is worth" measure of Exp 18 was computed too (`exp19_runs/test.json`) but is unstable when the totals are off, and is not used here.
+- The anchored column of the relaxation-time table carries no independent information: with the rates rescaled to the context prior's, its relaxation times are the prior's by construction. The small differences in the table come from rescaling over all 100 ns of frames while averaging the rates over the first 50 ns (audit of 29 Dec 2026). The anchored classifier's own evidence is the cross-entropy table.
+- The rehearsal (`--dev`) of this experiment and of Exp 20 is not a clean hold-out: its 40 peptides are also the early-stopping set of the classifiers and the set the classifier's regularisation was tuned on, and the states and the prior settings come from all 400 training peptides. Rehearsal numbers for the classifiers are therefore optimistic. The test peptides are not touched by any of this.
+- The same 100 test peptides are scored in Exp 18, 19, 20 and 22, each designed after the previous one's test tables had been read. They are no longer a fresh test set for the project as a whole.
 
 ## Exp 20: the layers of Exp 19 in closed loop (rollouts), on unseen peptides
 
 Exp 19 scored the layers along MD frames. Here each layer drives a trajectory (`pep4/exp20_rollout.py`). At every 50 ps step the layer picks the next state of every unit from the current frame, a generator draws the next frame given the states, and the layer then sees only that generated frame. Every rollout starts at the first MD frame of the test peptide and runs 100 ns, like the MD it is compared with; 16 replicas per peptide.
 
+**This section was rewritten on 29 Dec 2026 after an audit; the tables are from a rerun with corrected read-outs. What changed is listed at the end of the section.**
+
 - **Layers.** Context prior (every unit an independent Markov chain); structure classifier (Exp 19, five seeds); anchored classifier.
 - **Anchoring without MD of the peptide.** For every unit and transition, the classifier's probabilities are multiplied by a factor chosen so that their mean over the frames the rollout itself generates equals the context prior's rate. The factors are set in a 50 ns calibration rollout and then frozen.
-- **Generator.** Each residue's torsions are drawn together from training-peptide frames of the same residue type and chain position in the same states ("pooled": nothing from the test peptide). A second generator draws from the test peptide's own MD frames instead ("own"). The two gave the same numbers to within 0.02 on almost every entry, so the tables show the pooled one; both are in `exp20_runs/test.txt`.
-- **Long-lag target, added after the rehearsal.** See the second finding. A unit's target rates are the context prior's 50 ps rates times one factor, chosen so that the unit's slowest relaxation time equals that of the same pooled model fitted to transitions at a lag of 500 ps. Units the 500 ps model puts below 167 ps are left unchanged. Median factor: 0.82 (phi), 0.56 (psi), 0.89 (chi1), 0.68 (chi2), 1.00 (chi3, chi4).
-- **Protocol.** Rehearsed on the 40 held-out training peptides (`exp20_runs/dev.txt`), where the long-lag target was added; then the test was run once. Mean over five classifier seeds, lowest and highest in brackets.
+- **Generator.** Each residue's torsions are drawn together from training-peptide frames of the same residue type and chain position in the same states ("pooled": nothing from the test peptide). A second generator draws from the test peptide's own MD frames instead ("own"). The tables show the pooled one; both are in `exp20_runs/test.txt`.
+- **Long-lag target, added after the rehearsal.** A unit's target rates are the context prior's 50 ps rates times one factor, chosen so that the unit's slowest relaxation time equals that of the same pooled model fitted to transitions at a lag of 500 ps. The factor is clipped to 0.1 to 2.0. Units the 500 ps model puts below 167 ps, or for which it is not a valid transition matrix, are left unchanged; that is most chi3 and chi4 units. Median factor: 0.82 (phi), 0.56 (psi), 0.90 (chi1), 0.68 (chi2), 1.00 (chi3, chi4).
+- **"Same model" row.** One replica of the context-prior rollout plays the MD and the other fifteen the rollout. This is what every read-out gives when the model is exactly right, at these lengths.
+- **Protocol.** Rehearsed on 40 held-out training peptides (`exp20_runs/dev.txt`), where the long-lag target was added; then the test. Mean over five classifier seeds, lowest and highest in brackets.
 
 **Transitions in 100 ns, MD / rollout** (1.0 is right; above 1 means the rollout has too few)
 
-| Torsion (transitions in MD) | Context prior | Structure classifier | Anchored classifier |
-|---|---|---|---|
-| phi (727) | 0.93 | 1.99 (1.76 to 2.38) | 0.95 (0.93 to 0.96) |
-| psi (1,928) | 1.08 | 1.50 (1.29 to 1.75) | 1.07 (1.01 to 1.10) |
-| chi1 (74,188) | 0.99 | 1.07 (1.06 to 1.09) | 0.99 |
-| chi2 (64,390) | 1.01 | 0.94 (0.93 to 0.95) | 1.01 |
-| chi3 (37,684) | 1.00 | 0.93 (0.92 to 0.94) | 1.00 |
-| chi4 (17,992) | 1.00 | 0.93 (0.92 to 0.96) | 1.00 |
+| Torsion (transitions in MD) | Same model | Context prior | Structure classifier | Anchored classifier |
+|---|---|---|---|---|
+| phi (727) | 0.99 | 0.95 | 2.09 (1.84 to 2.52) | 0.97 (0.95 to 0.98) |
+| psi (1,928) | 1.01 | 1.08 | 1.51 (1.29 to 1.76) | 1.08 (1.02 to 1.11) |
+| chi1 (74,188) | 1.00 | 0.99 | 1.08 (1.06 to 1.09) | 1.00 |
+| chi2 (64,390) | 1.00 | 1.01 | 0.94 (0.93 to 0.96) | 1.01 |
+| chi3 (37,684) | 0.99 | 1.00 | 0.93 (0.92 to 0.94) | 1.00 |
+| chi4 (17,992) | 1.01 | 1.00 | 0.93 (0.92 to 0.96) | 1.00 |
 
-Noise level for phi: the first 50 ns of MD, doubled, against the whole trajectory gives 0.73, so the flips are unevenly spread in time and only the factor of two is a clear difference.
+The two halves of the MD agree on every torsion (second / first: 1.00 for phi, 0.98 to 1.03 elsewhere). With 727 flips and a clustering factor of about 2, the sampling error of the phi total is about 5%.
 
-**Slowest relaxation time of a unit read at a lag of 500 ps, rollout / MD (second 50 ns), median over units.** At a lag of 50 ps the anchored classifier is at 1.00 to 1.03 on chi1 to chi4 and the plain classifier at 1.11, 0.90, 0.88, 0.72.
+**Slowest relaxation time of a unit at a lag of 500 ps, rollout / MD, median over units.** Read in pieces of 50 ns on both sides and compared with the second 50 ns of MD. Only units whose relaxation time at 50 ps is at least 250 ps enter; no chi3 or chi4 unit qualifies, so those torsions cannot be judged at this lag.
 
-| Torsion (units) | MD, first 50 ns | Context prior | Structure classifier | Anchored | Context prior, long lag | Anchored, long lag |
-|---|---|---|---|---|---|---|
-| psi (14) | 0.88 | 0.71 | 0.88 (0.79 to 0.94) | 0.90 (0.84 to 0.96) | 1.55 | 1.86 (1.73 to 1.99) |
-| chi1 (338) | 1.02 | 0.94 | 1.02 (0.99 to 1.07) | 0.98 (0.97 to 0.99) | 1.05 | 1.09 (1.08 to 1.10) |
-| chi2 (175) | 1.01 | 0.71 | 0.81 (0.80 to 0.85) | 0.85 (0.83 to 0.86) | 0.99 | 1.12 (1.12 to 1.13) |
-| chi3 (57) | 1.02 | 0.68 | 0.70 (0.67 to 0.74) | 0.74 (0.71 to 0.77) | 0.94 | 0.96 (0.95 to 0.96) |
-| chi4 (20) | 0.89 | 0.68 | 0.60 (0.57 to 0.63) | 0.62 (0.58 to 0.69) | 0.66 | 0.71 (0.61 to 0.77) |
+| Torsion (units) | MD, first / second 50 ns | Same model | Context prior | Structure classifier | Anchored | Context prior, long lag | Anchored, long lag |
+|---|---|---|---|---|---|---|---|
+| psi (11) | 0.88 | 1.08 | 0.65 | 0.67 (0.58 to 0.74) | 0.76 (0.68 to 0.83) | 1.20 | 1.36 (1.11 to 1.55) |
+| chi1 (264) | 1.06 | 1.00 | 0.92 | 0.99 (0.95 to 1.03) | 0.94 (0.93 to 0.95) | 0.99 | 1.03 (1.02 to 1.04) |
+| chi2 (49) | 0.90 | 1.04 | 0.76 | 0.79 (0.77 to 0.83) | 0.83 (0.80 to 0.85) | 0.96 | 1.05 (1.02 to 1.07) |
 
-**Slowest timescale of the peptide, rollout / MD.** Read-out of `cluster/kinetics_ratio.py` on torsion features: states fitted on the first 50 ns of MD, the second 50 ns scored, equal lengths, lag 200 ps. 67 of 100 test peptides have a resolved timescale (median 1.6 ns). Noise level: two quarters of the MD against each other give a median ratio of 1.18 and a median absolute log error of 0.47.
+At a lag of 50 ps the anchored classifier is at 1.00 to 1.03 on chi1 to chi4 and the plain classifier at 1.10, 0.89, 0.89, 0.72.
+
+**What the long-lag target costs at 50 ps** (transitions, MD / rollout)
+
+| Torsion | Counted at 50 ps: context prior | with long-lag target | Counted at 500 ps: context prior | with long-lag target |
+|---|---|---|---|---|
+| phi | 0.95 | 1.09 | 0.81 | 0.94 |
+| psi | 1.08 | 1.97 | 0.61 | 0.95 |
+| chi1 | 0.99 | 1.12 | 0.93 | 0.97 |
+| chi2 | 1.01 | 1.36 | 0.93 | 1.01 |
+| chi3 | 1.00 | 1.15 | 0.97 | 0.99 |
+| chi4 | 1.00 | 1.11 | 0.99 | 1.00 |
+
+The deviance of the 50 ps counts rises with it: 6.6 to 21 on chi2, 1.3 to 13 on chi3, 1.5 to 21 on chi4.
+
+**Slowest timescale of the peptide, rollout / MD.** Read-out of `cluster/kinetics_ratio.py` on torsion features: states fitted on the first 50 ns of MD, the second 50 ns scored, equal lengths (8 of the 16 replicas), lag 200 ps. 67 of 100 test peptides have a resolved timescale (median 1.6 ns).
 
 | Layer | Median ratio | Median absolute log error | Quartiles of the ratio |
 |---|---|---|---|
+| Same model (69 peptides) | 1.13 | 0.32 | 0.79 to 1.50 |
 | Context prior | 0.54 | 0.66 | 0.39 to 0.86 |
 | Structure classifier | 0.58 (0.58 to 0.60) | 0.59 | 0.37 to 0.78 |
 | Anchored classifier | 0.59 (0.56 to 0.63) | 0.60 | 0.39 to 0.98 |
-| Context prior, long lag | 0.64 | 0.57 | 0.42 to 0.95 |
-| Anchored classifier, long lag | 0.68 (0.65 to 0.70) | 0.55 | 0.49 to 1.09 |
+| Context prior, long lag | 0.66 | 0.60 | 0.44 to 1.01 |
+| Anchored classifier, long lag | 0.67 (0.63 to 0.74) | 0.55 | 0.46 to 1.12 |
+
+Two quarters of the MD against each other give a ratio of 1.18 and an error of 0.47 on 66 peptides; that compares 25 ns pieces and is not the floor of the rows above. The same-model row is.
+
+**The same on 100 fresh peptides.** The test peptides above had been scored by Exp 18 and 19 before. The 100 peptides of the MDGen validation split had not been used by anything here; they were scored once with the same code (`exp20_runs/val.txt`).
+
+| | Same model | Context prior | Structure classifier | Anchored classifier | Context prior, long lag | Anchored, long lag |
+|---|---|---|---|---|---|---|
+| phi transitions, MD / rollout (814) | 1.00 | 1.06 | 2.28 (2.02 to 2.77) | 1.08 (1.07 to 1.08) | 1.15 | 1.15 |
+| psi transitions (1,724) | 0.97 | 0.98 | 1.54 (1.39 to 1.74) | 0.98 (0.96 to 1.01) | 1.66 | 1.63 |
+| chi1 transitions (71,982) | 1.00 | 0.99 | 1.09 (1.07 to 1.11) | 1.00 | 1.12 | 1.13 |
+| chi2 transitions (64,861) | 1.00 | 1.01 | 0.96 (0.95 to 0.97) | 1.01 | 1.34 | 1.34 |
+| chi3 transitions (38,672) | 1.00 | 1.00 | 0.94 (0.92 to 0.95) | 1.00 | 1.14 | 1.14 |
+| chi4 transitions (13,530) | 0.99 | 1.00 | 0.94 (0.92 to 0.96) | 1.00 | 1.00 | 1.00 |
+| psi time at 500 ps, rollout / MD (13 units) | 1.10 | 0.56 | 1.07 (0.94 to 1.26) | 0.76 (0.68 to 0.89) | 0.96 | 1.10 |
+| chi1 time at 500 ps (277 units) | 0.95 | 0.86 | 0.97 (0.91 to 1.00) | 0.87 | 0.96 | 0.97 |
+| chi2 time at 500 ps (46 units) | 0.90 | 0.69 | 0.72 (0.67 to 0.74) | 0.73 (0.70 to 0.74) | 0.89 | 0.96 |
+| Peptide timescale, rollout / MD (78 peptides) | 0.98 | 0.63 | 0.64 (0.62 to 0.67) | 0.68 (0.66 to 0.70) | 0.76 | 0.79 (0.77 to 0.83) |
+| Its median absolute log error | 0.28 | 0.54 | 0.53 | 0.51 | 0.46 | 0.43 |
+
+The findings below hold on these peptides too: the classifier has less than half of MD's backbone flips and is 4 to 9% off on the side chains, anchoring brings every total to within 2% (8% on flips), the 50 ps layers are too fast on chi2 and at the peptide level, and the long-lag target trades 50 ps transitions for 500 ps ones. In this set the second half of the MD has 18% fewer flips than the first, about two sampling errors.
 
 **Findings**
 
-- **Anchoring holds in closed loop, with no MD of the peptide.** Left alone, the structure classifier produces half the backbone flips MD shows (1.99) and is off by 6 to 7% on every side-chain torsion, in the same directions as along MD frames in Exp 19. Calibrated on its own generated frames toward the pooled rates, it is within 1% on the side chains and at 0.95 on flips. Its unit relaxation times at 50 ps then match the counted prior's (median error 0.18, 0.15, 0.10, 0.11 on chi1 to chi4, against 0.22, 0.19, 0.14, 0.33 for the plain classifier).
-- **A rollout that reproduces the 50 ps rates is too fast.** MD re-crosses state boundaries within 50 ps, so 50 ps transition counts overstate how fast a unit relaxes. Every layer trained or counted at 50 ps gives unit relaxation times at 500 ps of 0.7 to 0.85 of MD on chi2 and chi3, and a peptide timescale of 0.54 to 0.59 of MD. This is the direction published emulators err in (HANDOFF, literature check), here with a visible cause: the one-step rates are right and the long-time behaviour is not.
-- **The classifier carries some of the memory.** At 500 ps it is closer to MD than the context prior on chi2 (0.81 to 0.85 against 0.71) and psi (0.88 against 0.71), because its transition probability depends on the rest of the conformation.
-- **A long-lag target corrects the units and only part of the peptide.** With the target taken from the pooled 500 ps model, unit times at 500 ps are at 0.94 to 1.12 on chi1 to chi3. Psi overshoots (1.55 to 1.86): the pooled model is poor there, as in Exp 19. The peptide timescale moves from 0.54 to 0.59 up to 0.64 to 0.68, still about a third too fast, with an error (0.55) not far above the MD noise level (0.47).
-- **The generator made no difference here.** Frames from training peptides and frames from the peptide's own MD gave the same rates and timescales. The classifier visited a state combination unseen in the peptide's own MD in 0.9% of residue draws, the context prior in 2.4%.
+- **Anchoring holds in closed loop, with no MD of the peptide.** Left alone, the structure classifier produces half the backbone flips MD shows (2.09) and is off by 6 to 8% on every side-chain torsion. Calibrated on its own generated frames toward the pooled rates, it is within 1% on the side chains and at 0.97 on flips, which is inside the sampling error. Its unit relaxation times at 50 ps then match the counted prior's (median error 0.17, 0.15, 0.10, 0.12 on chi1 to chi4, against 0.22, 0.19, 0.14, 0.33 for the plain classifier; a correct model reads 0.14, 0.09, 0.06, 0.09). The side-chain part of this restates Exp 18: the context prior was already known to be calibrated to 1% on these peptides, and anchoring hands the classifier that calibration. On chi2 the sign of the classifier's error differs from Exp 19 (too many transitions in rollout, about right along MD frames).
+- **A rollout that reproduces the 50 ps rates is too fast on psi and chi2, and at the peptide level.** Unit relaxation times at 500 ps are 0.65 to 0.76 of MD on psi and 0.76 to 0.83 on chi2, where a correct model reads 1.04 to 1.08. Chi1 is close (0.92 to 0.99). The peptide timescale is 0.54 to 0.59 of MD where a correct model reads 1.13, with an error about twice the same-model floor. Too fast is what ProtWorld reports for its tetrapeptide rollouts; across published emulators the direction is mixed (HANDOFF, literature check). Exp 21 looks at where the missing memory is.
+- **The classifier may carry a little of the memory.** At 500 ps the anchored classifier is above the context prior on chi2 (0.83 against 0.76) and psi (0.76 against 0.65). The psi difference rests on 11 units.
+- **A long-lag target trades the 50 ps rates for the 500 ps ones.** It brings the 500 ps unit times to 0.96 to 1.05 on chi1 and chi2 and the transition counts at a 500 ps lag to within 6%. In exchange MD has 11 to 36% more transitions at 50 ps than the rollout on the side chains and twice as many on psi, where the target also overshoots the time (1.20 to 1.36). The peptide timescale moves from 0.54 to 0.59 up to 0.66 to 0.67: still a third too fast. A single rate per transition cannot match both lags.
+- **Two memoryless generators gave similar results.** Frames from training peptides and frames from the peptide's own MD gave peptide ratios within 0.06 of each other, and 89% of all table entries within 0.02. For the context-prior rows this is true by construction at the unit level, since that layer ignores the frame. Unseen state combinations: 0.03 to 0.07% of residue draws with the pooled generator, 0.6 to 2.4% with the peptide's own.
 
-**What this adds to the method.** The rate model should carry rates at more than one lag, and the constraint on the transition network should be on what the rollout shows at a long lag, not on the one-step rate. The climate-emulator counterpart is a constraint on long-run statistics of the rollout (HANDOFF, novelty check). Here the long-lag target was one scalar per unit; a constraint applied to the rollout's own long-lag counts is untested.
+**What this adds to the method.** One-step rates at 50 ps are not enough: either the layer needs memory (Exp 22), or the generator must carry it in the frame, or the step must be longer. A constraint on what the rollout shows at a long lag, instead of the one-step rate, is untested; the one tried here was one scalar per unit and pays at 50 ps.
 
 **Caveats**
 
-- Both generators are memoryless: the next frame depends on the states only, not on the previous frame. Whatever slow motion MD has inside a state is lost, and the peptide read-out on continuous torsion features sees that. So the remaining gap at the peptide level cannot be assigned to the layer. A generator conditioned on the previous frame, or states defined so that re-crossings are not counted (core sets), would separate the two; neither was tried.
-- The long-lag target was designed after seeing the rehearsal on held-out training peptides. The test peptides were read once, afterwards.
-- The peptide read-out is noisy at this length (two quarters of MD differ by a median factor of 1.18), and 33 peptides have no resolved timescale. Backbone flips have no reference time, as before.
-- Chi4 and many chi3 units relax faster than 500 ps; their 500 ps entries are close to the resolution of the read-out.
-- The classifier is a small network on torsions and the generator a lookup of MD frames. Nothing here is a trained emulator.
+- Both generators are memoryless: the next frame depends on the states only, not on the previous frame. Whatever slow motion MD has inside a state is lost, and the peptide read-out on continuous torsion features sees that. So the gap at the peptide level cannot be assigned to the layer. From the audit: for 19 of the 67 resolved peptides the slowest MD coordinate follows a psi torsion that has a single state here, which no layer can move; leaving those out moves the context prior's ratio from 0.54 to 0.57.
+- "Resolved" selects peptides whose MD timescale is 0.6 to 5 ns. 27 of the 33 others are left out for being slower than 5 ns; over all 100 peptides the context prior's median ratio is 0.44. With 10 or 50 states, or a lag of 100 or 400 ps, it stays between 0.50 and 0.55; with the two MD halves swapped it is 0.63 (audit).
+- The long-lag target was designed after seeing the rehearsal, and the rehearsal peptides are not a clean hold-out (Exp 19, caveats). These test peptides had already been scored in Exp 18 and 19.
+- Backbone flips have no reference time, as before, and the long-lag factor for phi is mostly estimation noise (audit).
+
+**What the audit changed (29 Dec 2026).** The first version of this section is in the git history (commit `3de8c2f`).
+
+- The 500 ps unit times compared rollouts pooled over 16 x 100 ns with 50 ns of MD. Near the resolution of the lag a shorter trajectory reads longer, so a correct model read 0.7 to 0.8 on chi3 and chi4. The first version reported "0.7 to 0.85 of MD on chi2 and chi3" and a chi3 and chi4 row; the chi3 and chi4 entries were artefact and chi2 was overstated (0.71 then, 0.76 now).
+- "A long-lag target corrects the units" became a trade, once the same-model row and the 50 ps cost were added.
+- The phi "noise level of 0.73" was produced by a pseudo-count in the total. The halves agree to 1.00.
+- "Error not far above the MD noise level" used the two-quarters figure as the floor. Against the same-model floor the error is about twice as large.
+- The statement that re-crossings of state boundaries cause the memory was made without a test (see Exp 21).
+
+## Exp 21: where the memory at a 50 ps step comes from (MD only, training peptides)
+
+Exp 20 found that rollouts which reproduce the 50 ps rates relax too fast, and its first write-up put that down to re-crossings of state boundaries without testing it. This is the test (`pep4/exp21_memory.py`, output in `pep4/exp21_runs/train.txt`). It also replaces the planned repeat of Exp 18 to 20 with core-set states.
+
+One measurement for every row: fit a 50 ps Markov model on a 50 ns half of a trajectory, simulate it for 50 ns eight times, read the unit's slowest relaxation time at a 500 ps lag from each simulated chain with the estimator used for MD, and divide by the time read from the MD half. 1.0 means the 50 ps model reproduces the unit's 500 ps relaxation. 150 training peptides; units with a relaxation time of at least 250 ps at a 50 ps lag and at least 50 transitions (16 psi, 150 chi1, 62 chi2 units, two halves each; no chi3, chi4 or phi unit qualifies).
+
+| 50 ps Markov model on | psi | chi1 | chi2 | States of the model (median) |
+|---|---|---|---|---|
+| The unit alone, basin states (Exp 18 to 20) | 0.47 | 0.90 | 0.73 | 2 to 3 |
+| The unit alone, core-set states, cores of 2 kT | 0.53 | 0.88 | 0.82 | 2 to 3 |
+| The unit alone, cores of 1 kT | 0.61 | 0.90 | 0.79 | 2 to 3 |
+| The unit alone, cores of 0.5 kT | 0.63 | 0.87 | 0.83 | 2 to 3 |
+| The unit and the states of its residue | 0.63 | 0.92 | 0.84 | 6 to 16 |
+| The same with finer states (basins of 1 kT) | 0.60 | 0.93 | 0.86 | 8 to 16 |
+| The unit and the states of the whole peptide | 0.85 | 0.99 | 0.97 | 154 to 242 |
+
+Core-set states: a frame keeps the state of the last core its torsion visited, so an excursion over a boundary that returns is not a transition.
+
+**Findings**
+
+- **The memory is real for psi and chi2 and small for chi1.** A chain with the unit's own 50 ps rates relaxes at 0.47 (psi), 0.73 (chi2) and 0.90 (chi1) of the MD time at a 500 ps lag. Chi3, chi4 and phi cannot be judged at this lag.
+- **Neither explanation accounts for it alone.** Core-set states recover roughly a third of the gap on psi and chi2 and nothing on chi1. Conditioning on the rest of the residue recovers about as much (chi2 0.73 to 0.84, psi 0.47 to 0.63).
+- **The whole-peptide row is not evidence.** It reaches 0.97 to 0.99, but a model with 150 to 240 states fitted from 1,000 frames partly memorises the trajectory.
+
+**Correction (29 Dec 2026).** The first version of this section compared a model's exact prediction with a finite MD estimate and selected units on the noisy 500 ps time. Both inflate the effect; it reported 0.48, 0.90, 0.66 for the unit alone and concluded that "most of the memory is in the other torsions" (0.88 for chi2 with the residue). At equal lengths that conclusion does not hold: the residue recovers about a third.
+
+**Caveats:** training peptides only, MD only; a few dozen psi values; the comparison of the residue rows with the core rows is within the spread one would expect between such rows (no interval was computed).
+
+## Exp 22: a layer that sees its own history, on 100 fresh peptides
+
+Exp 21 found memory at the 50 ps step on psi and chi2. Here the structure classifier is also given the states of every unit 1, 2, 4, 8 and 16 steps back and the time since each unit last changed state (`pep4/exp22_history.py`), as video and weather models are given several past frames. Same network size, training and anchoring as before; in a rollout the layer keeps its own history. Memoryless generator of Exp 20. Rehearsed on the 40 held-out training peptides, then scored once on the 100 validation peptides (`exp22_runs/val.txt`); three seeds.
+
+**Cross-entropy along MD frames** (lower is better)
+
+| Torsion | Structure classifier | With history |
+|---|---|---|
+| phi | 0.00966 | 0.00985 |
+| psi | 0.0641 | 0.0632 |
+| chi1 | 0.350 | 0.351 |
+| chi2 | 0.467 | 0.468 |
+| chi3 | 0.793 | 0.795 |
+| chi4 | 0.875 | 0.875 |
+
+**Rollouts: slowest relaxation time of a unit at a 500 ps lag, and the peptide timescale, rollout / MD**
+
+| | Same model | Context prior | Anchored classifier | Anchored, with history |
+|---|---|---|---|---|
+| psi (13 units) | 1.10 | 0.56 | 0.70 (0.68 to 0.72) | 1.19 (1.02 to 1.36) |
+| chi1 (277 units) | 0.95 | 0.86 | 0.87 | 0.94 (0.93 to 0.95) |
+| chi2 (46 units) | 0.90 | 0.69 | 0.74 (0.73 to 0.74) | 0.86 (0.85 to 0.87) |
+| chi2, median absolute log error | 0.25 | 0.48 | 0.38 | 0.22 |
+| Peptide timescale (78 peptides) | 0.98 | 0.63 | 0.68 (0.66 to 0.70) | 0.73 (0.71 to 0.76) |
+| Its median absolute log error | 0.28 | 0.54 | 0.51 | 0.45 (0.42 to 0.48) |
+
+Without anchoring the history layer has the same wrong totals as the plain classifier (backbone flips 2.45 against 2.37, side chains 4 to 8% off) and a peptide ratio of 0.62; anchored, its totals are within 2% (8% on flips).
+
+**Findings**
+
+- **History does not lower the one-step loss**, except slightly on psi. Judged by cross-entropy the history is worthless.
+- **In rollouts it restores most of the unit-level memory.** With anchoring, the relaxation times at 500 ps move from 0.87 to 0.94 on chi1 and from 0.74 to 0.86 on chi2, where a correct model reads 0.95 and 0.90, and the chi2 error falls to the same-model floor. This is the second case here of a property of rollouts that the training loss does not show (after the event totals of Exp 19).
+- **The peptide timescale moves little** (0.68 to 0.73). Exp 23 shows why: with a memoryless generator most of that gap is not the layer's.
+- Anchoring is needed for either layer: the history layer alone has the plain classifier's totals.
+
+**Caveats:** psi rests on 13 units whose MD halves disagree (1.28); the history features were chosen once, not tuned; one network size.
+
+## Exp 23: a generator that sees the previous frame (analog generator), on 100 fresh peptides
+
+In Exp 20 the generator was memoryless: the next frame depended on the chosen states only. Exp 20 could therefore not say whether the gap at the peptide level belongs to the layer. Here the generator is given the previous frame (`pep4/exp23_analog.py`).
+
+- **Analog generator.** The next torsions of a residue are copied from a stored pair (frame, frame 50 ps later) of a training-peptide residue of the same type and chain position: one of the 10 pairs whose first frame is nearest to the residue's current torsions. Nothing is trained. The name is from analog forecasting in meteorology.
+- **With a layer.** The layer picks the next states as in Exp 20; the pair is taken among pairs that end in those states.
+- **Without a layer ("free").** No states and no layer: the pair is taken among all pairs of that residue type and position. The states are read off the frame afterwards, for scoring only.
+- **Peptides.** The 100 peptides of the MDGen validation split (`pep4/4AA_val.csv`), which no earlier experiment here had used. Rehearsed on the 40 held-out training peptides with 2, 10 and 50 neighbours (`exp23_runs/dev.txt`, `dev_k2_k50.txt`: the peptide ratios moved by at most 0.03 for the free generator); then scored once with 10 (`exp23_runs/val.txt`). Three classifier seeds, 16 replicas of 100 ns.
+
+**Slowest timescale of the peptide, rollout / MD** (read-out of Exp 20; 78 of 100 peptides resolved)
+
+| Layer | Generator | Median ratio | Median absolute log error | Quartiles of the ratio |
+|---|---|---|---|---|
+| Same model (79 peptides) | | 0.98 | 0.28 | 0.76 to 1.33 |
+| Context prior | memoryless (Exp 20) | 0.63 | 0.54 | 0.47 to 0.93 |
+| Context prior | analog | 0.80 | 0.39 | 0.57 to 1.10 |
+| Structure classifier | analog | 0.81 (0.77 to 0.85) | 0.41 (0.34 to 0.49) | |
+| Anchored classifier | analog | 0.87 (0.84 to 0.90) | 0.34 (0.33 to 0.36) | |
+| None | free analog | 1.01 | 0.39 | 0.70 to 1.58 |
+
+**Slowest relaxation time of a unit at a 500 ps lag, rollout / MD** (units resolved at that lag)
+
+| Torsion (units) | MD, first / second 50 ns | Same model | Context prior, memoryless | Context prior, analog | Structure classifier, analog | Anchored, analog | Free analog |
+|---|---|---|---|---|---|---|---|
+| psi (13) | 1.28 | 1.10 | 0.56 | 0.60 | 1.22 (1.00 to 1.36) | 0.82 (0.76 to 0.87) | 1.40 |
+| chi1 (277) | 0.94 | 0.95 | 0.86 | 0.85 | 0.97 (0.94 to 0.99) | 0.88 (0.88 to 0.89) | 0.96 |
+| chi2 (46) | 0.91 | 0.90 | 0.69 | 0.71 | 0.71 (0.67 to 0.75) | 0.76 (0.74 to 0.78) | 0.89 |
+
+**Transitions in 100 ns, MD / rollout**
+
+| Torsion (transitions in MD) | Same model | Context prior, analog | Structure classifier, analog | Anchored, analog | Free analog |
+|---|---|---|---|---|---|
+| phi (814) | 1.00 | 1.07 | 2.30 (2.07 to 2.62) | 1.08 (1.08 to 1.09) | 1.12 |
+| psi (1,724) | 0.97 | 0.99 | 1.62 (1.48 to 1.84) | 1.00 (0.99 to 1.01) | 1.02 |
+| chi1 (71,982) | 1.00 | 0.99 | 1.08 (1.07 to 1.09) | 0.99 | 1.01 |
+| chi2 (64,861) | 1.00 | 1.01 | 0.96 (0.95 to 0.97) | 1.01 | 1.02 |
+| chi3 (38,672) | 1.00 | 1.00 | 0.94 (0.92 to 0.94) | 1.00 | 1.00 |
+| chi4 (13,530) | 0.99 | 1.00 | 0.93 (0.92 to 0.94) | 1.00 | 1.01 |
+
+Per-unit deviance of the counts (lower is better; same model 0.7 to 1.1): context prior 1.8 to 1.9 (phi), 7.4 (psi), 1.7, 4.8, 1.1, 1.2 (chi1 to chi4); free analog 1.7, 11.6, 2.0, 4.8, 1.3, 1.4.
+
+**Findings**
+
+- **Most of the gap at the peptide level was the memoryless generator.** With the same layer and the same rates, giving the generator the previous frame moves the peptide timescale from 0.63 to 0.80 of MD and the error from 0.54 to 0.39 (a correct model: 0.98 and 0.28).
+- **The generator without any layer is the only row with no bias.** Its median ratio is 1.01, and its unit relaxation times at 500 ps equal the same-model value on chi1 (0.96 against 0.95) and chi2 (0.89 against 0.90). Its totals are within 2% on psi and the side chains; on backbone flips it has 12% too few, about twice the sampling error. Its error at the peptide level (0.39) is no better than the anchored classifier's with the same generator (0.34): it is unbiased, not more accurate per peptide.
+- **A layer that picks states at 50 ps removes memory the frame carries.** With the analog generator the layers still read 0.71 to 0.76 on chi2 at 500 ps, as in Exp 20, where the free generator reads 0.89. The peptide ratio with a layer stays below 1 (0.80 to 0.87).
+- **Anchoring is confirmed on fresh peptides.** The plain classifier has less than half of MD's backbone flips (2.07 to 2.62) and is 3 to 9% off on the side chains; anchored it is at 1.08 on flips, 1.00 on psi and within 1% on the side chains.
+- **Rehearsal only: a layer with memory does not have that cost.** On the 40 held-out training peptides the anchored history layer of Exp 22 with the analog generator reads 0.89 (0.86 to 0.94 over three seeds, error 0.31 to 0.33), against 0.80 (0.76 to 0.83) for the anchored classifier without history and 0.83 (error 0.34) for the free generator; a correct model reads 1.07 (0.24) there (`exp23_runs/dev_history.txt`). Thirty resolved peptides, not a clean hold-out for the classifiers, and not run on the fresh peptides.
+- **Per-unit rates are where the free generator is weaker.** Its deviance is above the context prior's on psi, chi1, chi3 and chi4. It knows the residue type and position only; the context prior also knows the neighbours.
+
+**What this means for the method.** A stored-pairs generator with nothing trained reproduces the peptide timescale on unseen peptides without bias, and a discrete layer at this step makes it worse. The kinetic layer of Exp 18 to 20 is therefore not the route to the long timescales; what survives of it is the anchoring of event totals, and the pooled rate model as a calibration target. Whether a trained emulator (MDGen) does better or worse than this generator through the same read-out is the next thing to measure (cluster job 1). A quick literature search found no retrieval-based or analog-forecasting emulator for molecular dynamics; that is not yet a proper novelty check.
+
+**Caveats**
+
+- Torsions only, and each residue is drawn independently of the others given its own previous frame, so coupling between residues is absent. Tetrapeptides in the same solvent and force field as the stored pairs; nothing here says it carries to proteins.
+- The analog generator copies real MD frames, so its frames are valid by construction. A trained generator has no such guarantee, and none was tested.
+- One rollout seed for the free generator and the context prior; no interval on the peptide ratios. The same-model row has quartiles 0.76 to 1.33, so differences of 0.05 between rows are not resolved.
+- Psi rests on 13 units and its MD halves disagree (1.28).
+- Backbone flips still have no reference time.
 
 ## Caveats
 
