@@ -22,7 +22,7 @@ import argparse
 import json
 import numpy as np
 from pep_common import HERE, DATA, split, have, fit_states, save_states, load_states
-from exp20_rollout import frames, count, piece_times, PIECE, RESOLVED, TORS, NS
+from exp20_rollout import frames, count, piece_times, torsion_feats, analyse, PIECE, RESOLVED, TORS, NS
 
 LAG = 50
 
@@ -37,7 +37,8 @@ if __name__ == "__main__":
     import os
     ap = argparse.ArgumentParser(); ap.add_argument("--ref", default=DATA); ap.add_argument("--gen"); ap.add_argument("--gen_dt_ps", type=float, default=10.0)
     ap.add_argument("--ref_dt_ps", type=float, default=1.0); ap.add_argument("--states", default=f"{HERE}/states_train400.json")
-    ap.add_argument("--split", default="4AA_test.csv"); ap.add_argument("--save_states", action="store_true"); ap.add_argument("--out", default=None); a = ap.parse_args()
+    ap.add_argument("--split", default="4AA_test.csv"); ap.add_argument("--save_states", action="store_true"); ap.add_argument("--out", default=None)
+    ap.add_argument("--pep_states", type=int, default=20); ap.add_argument("--pep_lag_ps", type=float, default=200.0); a = ap.parse_args()
     if a.save_states:
         save_states(fit_states(have(split("4AA_train.csv"))), a.states); print(f"wrote {a.states}"); raise SystemExit
     states = load_states(a.states); K = max(len(s["bounds"]) for s in states.values())
@@ -65,5 +66,22 @@ if __name__ == "__main__":
                 d[key + "_ratio"] = float(np.exp(np.median(x))) if len(x) >= 5 else float("nan"); d[key + "_error"] = float(np.median(np.abs(x))) if len(x) >= 5 else float("nan")
             res[t][label] = d
             print(f"{t:8s}{d['units']:6d}{d['with_ref']:10d}   {label:24s}{d['ev50']:19.2f}{d['ev500']:20.2f}{d['t50_ratio']:12.2f}{d['t50_error']:8.2f}{d['t500_ratio']:13.2f}{d['t500_error']:8.2f}")
+    # the peptide's slowest timescale, read-out of cluster/kinetics_ratio.py as in Exp 20: states from the first 50 ns of the reference,
+    # its second 50 ns scored against the generated trajectory at equal lengths; both on torsion features every 50 ps
+    import types, warnings
+    warnings.filterwarnings("ignore")
+    pa = types.SimpleNamespace(md_dt_ps=float(LAG), md_stride=1, gen_dt_ps=float(LAG), block_ps=12500.0, fit="first", tica_lag_ps=a.pep_lag_ps, lag_ps=a.pep_lag_ps, states=a.pep_states, bootstrap=0)
+    rows = []
+    for p in range(len(names)):
+        try:
+            r = analyse(torsion_feats(Dr["ang"][p, :2 * PIECE]), torsion_feats(Dg["ang"][p]), pa, np.random.default_rng(0)); rows.append((r["ratio_t1"], r["resolved"], r["t1_md_ps"], r["null_ratio_t1"]))
+        except Exception:
+            rows.append((np.nan, False, np.nan, np.nan))
+    rows = np.array(rows, float); ok = (rows[:, 1] > 0) & np.isfinite(rows[:, 0]) & (rows[:, 0] > 0); x = np.log(rows[ok, 0])
+    res["peptide"] = {"n": int(ok.sum()), "of": len(names), "ratio": float(np.exp(np.median(x))), "error": float(np.median(np.abs(x))), "q25": float(np.exp(np.percentile(x, 25))), "q75": float(np.exp(np.percentile(x, 75))),
+                      "names": names, "ratios": rows[:, 0].tolist(), "resolved": ok.tolist(), "t1_md_ps": rows[:, 2].tolist()}
+    d = res["peptide"]
+    print(f"\npeptide slowest timescale, generated / reference (second 50 ns): {d['n']} of {d['of']} peptides resolved; median ratio {d['ratio']:.2f}, "
+          f"median absolute log error {d['error']:.2f}, quartiles {d['q25']:.2f} to {d['q75']:.2f}")
     if a.out:
         json.dump(res, open(a.out, "w"), indent=1); print(f"\nwrote {a.out}")

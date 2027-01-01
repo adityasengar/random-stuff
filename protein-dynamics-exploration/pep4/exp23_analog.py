@@ -100,9 +100,20 @@ if __name__ == "__main__":
     ap.add_argument("--replicas", type=int, default=16); ap.add_argument("--keep", type=int, default=8); ap.add_argument("--calib", type=int, default=1000)
     ap.add_argument("--steps", type=int, default=10000); ap.add_argument("--pep_states", type=int, default=20); ap.add_argument("--pep_lag_ps", type=float, default=200.0)
     ap.add_argument("--eval_split", default="4AA_test.csv"); ap.add_argument("--k", type=int, nargs="+", default=[10])
-    ap.add_argument("--history", action="store_true", help="also the history layer of Exp 22, anchored, with the analog generator"); a = ap.parse_args()
+    ap.add_argument("--history", action="store_true", help="also the history layer of Exp 22, anchored, with the analog generator")
+    ap.add_argument("--save", default=None, help="only the free generator: write its replicas as torsion files to SAVE/rep0, SAVE/rep1, ... (for exp20_external.py)")
+    ap.add_argument("--save_reps", type=int, default=2); a = ap.parse_args()
     c = setup(a); gens, q, De, K, B, run, out, tag, t0 = (getattr(c, n) for n in "gens q De K B run out tag t0".split())
     Ds = frames(c.src, c.states, LAG); tid_s = Ds["seq"] * 3 + c.pos_class[None]; tid_e = De["seq"] * 3 + c.pos_class[None]
+    if a.save:
+        from pep_common import load
+        fr = Analog(Ds, tid_s, K, a.k[0], False); S, A = rollout_free(fr, tid_e, De, c.STEPS, a.save_reps, a.save_reps, np.random.default_rng(2000))
+        for r in range(a.save_reps):
+            os.makedirs(f"{a.save}/rep{r}", exist_ok=True)
+            for p, name in enumerate(De["names"]):
+                labs = load(name)[1]; cols = [(int(pp) - 1) * 6 + TORS.index(t) for pp, _, t in labs]
+                np.savez(f"{a.save}/rep{r}/{name}.npz", ang=A[1:, p, r][:, cols], labels=np.array([f"{pp}:{rr}:{t}" for pp, rr, t in labs]), dt_ps=float(LAG), n_frames=c.STEPS)
+        print(f"wrote {a.save_reps} replicas of the free analog generator for {len(De['names'])} peptides to {a.save}"); raise SystemExit
     run("context prior | pooled | seed 0", prior_layer(q, De["k"], B), None, "pooled", 0)      # the memoryless generator of Exp 20, and the "same model" row
     names = ["same model", "context prior | pooled | seed 0"]
     for k in a.k:

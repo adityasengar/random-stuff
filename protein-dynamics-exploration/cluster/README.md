@@ -166,14 +166,20 @@ So the MDGen ratio is a baseline row beside those numbers, not a first measureme
   most favourable regime (nothing slower than a window is tested), so it does not clear step-by-step
   emulators; ProtWorld's own number above says they do mis-time.
 
-## Running it on a Mac: not recommended
+## Running it on a Mac
 
-Generation on Apple's GPU needs a separate arm64 environment and more patches than the first version
-listed: the four `.cuda()` calls, `map_location='cpu'` when loading the checkpoint, and single
-precision in the adaptive solver, because the Apple GPU has no 64-bit floats. The last one changes
-the sampler from the published pipeline, which adds a confound to a test of the published model.
-The analysis script runs on a Mac without changes.
+**On the CPU it works, with the published sampler unchanged** (checked 29 Dec 2026 on an M4 Pro): about 2 minutes per 10 ns window, so about 20 minutes per peptide for 100 ns, two peptides at a time. The edits to MDGen are the device (`cpu` instead of `cuda`, `map_location` when loading the checkpoint), an optional seed, skipping finished peptides, and the two fixes above.
 
+```
+WORK=/path/to/mdgen_work bash mdgen_local_cpu.sh setup
+WORK=/path/to/mdgen_work OMP_NUM_THREADS=5 bash mdgen_local_cpu.sh run 0 2 &     # two workers over mdgen_local_order.txt
+WORK=/path/to/mdgen_work OMP_NUM_THREADS=5 bash mdgen_local_cpu.sh run 1 2 &
+WORK=/path/to/mdgen_work PY=/path/to/python bash score_mdgen_local.sh            # any time: scores what is finished, next to the analog generator
+```
+
+`mdgen_local_order.txt` is the 100 test peptides in a fixed random order, so the finished ones are a random sample at any time. The analog trajectories it is compared with come from `python pep4/exp23_analog.py --save $WORK/analog_test`.
+
+**On Apple's GPU it is not recommended:** the adaptive solver would have to run in single precision, because the Apple GPU has no 64-bit floats, and that changes the sampler from the published pipeline. An earlier version of this section gave that as a reason against the Mac altogether; it only applies to the GPU.
 
 ## Jobs (written 29 Dec 2026, none run)
 

@@ -138,11 +138,32 @@ Both scored once on the 100 peptides of the MDGen validation split (`pep4/4AA_va
 - **Exp 22, a layer that sees its own state history.** No gain in one-step cross-entropy. In rollouts, with anchoring, unit relaxation times at 500 ps come back to the same-model value (chi2 0.74 to 0.86, floor 0.90; chi1 0.87 to 0.94, floor 0.95). The peptide timescale moves little (0.68 to 0.73).
 - **Exp 23, a generator that sees the previous frame.** "Analog" generator: the next torsions of a residue are copied from one of the 10 stored training pairs (frame, frame 50 ps later) of the same residue type and position whose first frame is nearest to the current one. Nothing is trained.
   - Same layer, same rates, analog instead of memoryless generator: peptide timescale 0.63 to 0.80 of MD.
-  - **No layer at all: 1.01 of MD** (a correct model reads 0.98), unit relaxation times at 500 ps at the same-model value, totals within 2% (12% too few backbone flips).
+  - **No layer at all: 1.01 of MD** (a correct model reads 0.98; on the 100 test peptides 0.92, where a correct model reads 1.13), unit relaxation times at 500 ps at the same-model value, totals within 2% (12% too few backbone flips).
   - With a 50 ps layer on top the peptide ratio stays at 0.80 to 0.87 and chi2 at 0.71 to 0.76: the layer removes memory the frame carries.
   - Its per-peptide error (0.39) is no better than the anchored classifier's with the same generator (0.34); a correct model reads 0.28. Its per-unit rates are less accurate than the context prior's.
   - Rehearsal only (40 held-out training peptides): the anchored history layer of Exp 22 with the analog generator reads 0.89 against 0.83 for no layer and 0.80 for the layer without history. Not run on fresh peptides.
 - **Anchoring confirmed on fresh peptides:** plain classifier 2.0 to 2.8 on flips and 4 to 9% off on side chains; anchored 1.08 and within 1%.
+
+## Exp 24: MDGen next to the analog generator (done, 30 Dec 2026)
+
+MDGen's published model, one 100 ns trajectory for each of its 100 test peptides, run on the laptop CPU with the sampler unchanged; scored with the analog generator through one tool. Details: `README.md`, Exp 24; results in `pep4/exp24_runs/`; the generated trajectories are in `mdgen_work/` next to the repository, not in git.
+
+- **Peptide timescale: no difference.** MDGen 0.83 of MD (95% 0.68 to 0.98), analog 0.78 and 0.93 in two replicas, same per-peptide error (0.39), which is also what a correct model reads from one trajectory. Most of that error is the 50 ns MD reference.
+- **Side chains: MDGen is too fast**, about 15% on chi1 and 7 to 10% on chi2; the analog generator is within 5%.
+- **Backbone flips: MDGen has 13% too few**; the analog generator is within 3%.
+- So a generator with nothing trained, on 400 of 3,109 training peptides, is level with MDGen at the peptide level and closer per torsion, in torsion space, on tetrapeptides.
+
+## Novelty check of the analog generator (29 Dec 2026)
+
+One subagent, about 110 searches and page reads; its verification level per paper is in brackets. A forward-citation pass on the data-driven Langevin papers was not done and is the likeliest place for a missed precedent.
+
+- **The algorithm is published.** "Draw one of the K nearest stored states uniformly, advance it by its recorded evolution, repeat" is the analog Markov chain of climate science: Yiou 2014 (Geosci. Model Dev. 7, 531) and Miloshevich, Lucente, Yiou & Bouchet 2024 (arXiv 2307.09060), who also settle on 10 neighbours [both read directly]. Statistical ancestor: the nearest-neighbour bootstrap of Lall & Sharma 1996.
+- **Nearest-neighbour propagation of MD data is published.** The data-driven Langevin equation of the Stock group (Hegger & Stock 2009; Lickert, Wolf & Stock 2021, arXiv 2105.04344) estimates drift and noise from the k nearest neighbours in MD data and propagates with fresh noise. Always the molecule the data came from, in about five collective coordinates; it needed its friction rescaled to get slow timescales right when the step was shorter than the memory time [2021 paper in full text, the rest abstracts].
+- **Closest in MD otherwise:** "synthetic MD" from a fine Markov model with one stored structure per state (Russo & Zuckerman, arXiv 2204.04343; per system); residue-centred kinetic basis sets (Vitalini, Noé & Keller 2015); local residue statistics for one peptide (Rudzinski & Bereau); fragment libraries copied into a different molecule for static ensembles (hierarchical chain growth, Pietrek, Stelzl & Hummer 2020).
+- **Not found:** a per-residue analog sampler transferred across molecules by residue type and position; any nearest-neighbour, analog or copy-the-training-data baseline in the MD emulator papers opened (MDGen, Timewarp, TITO, MarS-FM, GLDP); any trained MD emulator conditioned on retrieved transition pairs. The position paper "Looking Under the Streetlight" (Olsson, Noé, Rotskoff & Lindorff-Larsen, arXiv 2610.12518) names weak classical baselines as a recurring flaw and does not propose this one.
+- **Outside MD the two framings are anticipated.** As a baseline: copying what followed the best match beats time-series foundation models on chaotic systems ("context parroting", Zhang & Gilpin, arXiv 2505.11349), and model-analogs are a standard skill baseline in seasonal forecasting (Ding et al. 2018). As a method: RAP (Jia et al., arXiv 2510.24049) feeds the retrieved analog's future to a neural predictor and reports that the hybrid beats analog-only [abstract].
+- **Unsafe claims:** first nonparametric or training-free MD emulator; a new algorithm; first transfer of local dynamics across molecules; "nonparametric beats learned emulators" in general (the comparison here is with one discrete-state model and a memoryless generator, and elsewhere trained models win with enough data); "without bias" without stating the lag and the peptide set.
+- **Defensible:** to our knowledge the analog Markov chain has not been used across molecules as an MD emulator or as a baseline for one. That is a baseline-and-finding claim, not a method claim. A retrieval-conditioned trained generator would be a known recipe moved to MD, and would need the analog-only ablation.
 
 ## Where the ideas stand (29 Dec 2026)
 
@@ -150,16 +171,15 @@ None is agreed as the paper.
 
 - **A. Rate anchoring** (Exp 18 to 20, confirmed on fresh peptides). It fixes event totals of a structure-conditional classifier and nothing else. It is a component and a finding, not a paper; the operation is known (novelty check above).
 - **B. Memory in the layer** (Exp 21, 22). It restores unit-level memory and the loss does not show it. Exp 23 says a memoryless layer at 50 ps costs the peptide timescale; in a rehearsal a layer with memory did not. Alive only together with D.
-- **D. Retrieval ("analog") generation** (Exp 23, new). The only thing tried in this project that reads 1.0 at the peptide level on unseen peptides, with nothing trained. Two uses: as the baseline every trained emulator has to beat through the same read-out, and as a method, a trained generator that is given retrieved pairs from an MD database as context. A quick search found no retrieval-based or analog-forecasting emulator for MD; a proper novelty check is not done.
+- **D. Retrieval ("analog") generation** (Exp 23 and 24). The only thing tried in this project that reads 0.9 to 1.0 at the peptide level on unseen peptides (two sets of 100), with nothing trained. Two uses: as the baseline every trained emulator has to beat through the same read-out, and as a method, a trained generator that is given retrieved pairs from an MD database as context. The algorithm is the analog Markov chain of climate science; its use across molecules as an MD emulator or baseline was not found (novelty check above).
 - **C. Constraint on long-run statistics** (Exp 20 long-lag target): one scalar per unit trades 50 ps transitions for 500 ps ones. Set aside.
 
 ## Next steps
 
-1. **MDGen through the same read-out, next to the analog generator** (`cluster/job1_mdgen_baseline.sbatch`, then `pep4/exp20_external.py`). This decides what D is: if the analog generator matches or beats MDGen on timescales, that is a result by itself. Not on the Mac: the patches needed there change the sampler.
+1. **Done (Exp 24).** MDGen and the analog generator are level at the peptide level; MDGen is 15% too fast on chi1. Open: more than one trajectory per peptide for both (the reference noise dominates, so longer or repeated MD of the test peptides helps more: job 2), and a second emulator.
 2. **What the analog generator cannot do**, to find where a trained model is needed: coupling between residues (each residue is drawn alone), per-unit rates (it ignores the neighbours; the context prior does not), backbone flips (12% too few), all-atom coordinates, anything larger than a tetrapeptide.
 3. **1 microsecond of MD for 17 test peptides** (`cluster/job2_long_md.sbatch`), so that backbone flips get a reference. Timewarp's public tetrapeptide sets are in implicit solvent with a different protocol: a second data set, not a longer reference.
 4. **All 3,109 training peptides** (`cluster/job3_all_training_peptides.sbatch`): more stored pairs for the analog generator, more data for the rate model.
-5. A proper novelty check of D before any claim.
 
 Fresh peptides: the validation split is now used once. The 2,709 training peptides not downloaded here are the remaining untouched pool.
 
