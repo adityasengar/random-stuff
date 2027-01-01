@@ -323,6 +323,21 @@ def setup(a):
             D0 = dict(De, ang=A[1:, :, 0].transpose(1, 0, 2)); S0 = S[1:, :, :1]; f0 = read_out(S0, None, De, K, 1); C0 = count(S0[h:], K, 1)
             md0 = {"N": f0["events"], "N500": f0["events500"], "ref_t50": piece_times(S0[h:], K, De["k"], 1), "ref_t500": piece_times(S0[h:], K, De["k"], 10), "has_ref": (C0 * offd).sum((-1, -2)) >= 20, "t50_full": unit_times(count(S0, K, 1), De["k"], LAG)}
             summarise("same model", read_out(S[:, :, 1:], A[:, :, 1:], D0, K, B - 1, pep_args), md0, D0, K, out, B - 1)
+            # that row is one draw. Its sampling distribution: every kept replica plays the MD in turn, the other kept ones the rollout
+            dr = {"peptide_ratio": [], "peptide_error": [], "peptide_n": []}; tmp = {}
+            for r0 in range(a.keep):
+                o = [b for b in range(a.keep) if b != r0]; Dr = dict(De, ang=A[1:, :, r0].transpose(1, 0, 2)); Sr = S[1:, :, r0:r0 + 1]; fr = read_out(Sr, None, De, K, 1); Cr = count(Sr[h:], K, 1)
+                mdr = {"N": fr["events"], "N500": fr["events500"], "ref_t50": piece_times(Sr[h:], K, De["k"], 1), "ref_t500": piece_times(Sr[h:], K, De["k"], 10), "has_ref": (Cr * offd).sum((-1, -2)) >= 20, "t50_full": unit_times(count(Sr, K, 1), De["k"], LAG)}
+                summarise("d", read_out(S[:, :, o], A[:, :, o], Dr, K, len(o), pep_args), mdr, Dr, K, tmp, len(o))
+                for x in ("ratio", "error", "n"):
+                    dr["peptide_" + x].append(tmp["d"]["peptide"][x])
+                for t in TORS:
+                    if t in tmp["d"]:
+                        for x in ("obs_over_pred", "t50_ratio", "t500_ratio"):
+                            dr.setdefault(t, {}).setdefault(x, []).append(tmp["d"][t][x])
+            out["same model, draws"] = dr; v = np.array(dr["peptide_ratio"]); f = lambda u: f"{np.nanmean(u):.2f} (sd {np.nanstd(u, ddof=1):.2f}, {np.nanmin(u):.2f} to {np.nanmax(u):.2f})"
+            print(f"  a correct model, {a.keep} draws (each kept replica as the MD in turn): peptide ratio {f(v)}, error {f(np.array(dr['peptide_error']))}; "
+                  + "; ".join(f"{t} time at 500 ps {f(np.array(dr[t]['t500_ratio']))}" for t in ("psi", "chi1", "chi2") if t in dr and np.isfinite(dr[t]["t500_ratio"]).any()), flush=True)
         if "null" not in out:
             pp = r["pep"]; ok = (pp[:, 3] > 0) & np.isfinite(pp[:, 1]) & (pp[:, 1] > 0)
             out["null"] = {"n": int(ok.sum()), "ratio": float(np.exp(np.median(np.log(pp[ok, 1])))), "error": float(np.median(np.abs(np.log(pp[ok, 1])))),

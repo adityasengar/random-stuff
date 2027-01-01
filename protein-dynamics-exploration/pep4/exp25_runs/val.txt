@@ -1,0 +1,71 @@
+100 val peptides, 16 replicas of 100 ns each, 2 classifier seeds
+factor on the 50 ps rates for the long-lag target, median (quartiles) over units: phi 0.88 (0.65-1.06); psi 0.62 (0.48-0.80); chi1 0.89 (0.81-0.98); chi2 0.66 (0.54-1.00); chi3 1.00 (0.69-1.00); chi4 1.00 (1.00-1.00)
+  a correct model, 8 draws (each kept replica as the MD in turn): peptide ratio 1.11 (sd 0.06, 0.98 to 1.17), error 0.28 (sd 0.04, 0.24 to 0.34); psi time at 500 ps 1.00 (sd 0.09, 0.83 to 1.11); chi1 time at 500 ps 0.98 (sd 0.02, 0.94 to 1.00); chi2 time at 500 ps 0.99 (sd 0.07, 0.88 to 1.07)
+  context prior | pooled | seed 0: done at 100 s; unseen state combinations in 0.07% of residue draws
+state table agrees with the stored MD states on 100.000% of frames
+  no layer | trained generator | seed 0: done at 189 s
+  no layer | trained generator | seed 1: done at 231 s
+
+phi  (269 units, 814 transitions in MD; 500 ps columns on 0 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                0.815               0.835                 nan                 nan                 nan                 nan                 nan
+  same model                                                     0.998               0.992                1.11                 nan                 nan                 nan                 nan
+  context prior | pooled | seed 0                                 1.06               0.913                1.82                 nan                 nan                 nan                 nan
+  no layer | trained generator | seed 0                           1.05               0.941                1.68                 nan                 nan                 nan                 nan
+  no layer | trained generator | seed 1                           1.01               0.912                1.75                 nan                 nan                 nan                 nan
+  no layer | free analog k=10                                     1.12                1.03                1.68                 nan                 nan                 nan                 nan
+
+psi  (51 units, 1724 transitions in MD; 500 ps columns on 13 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                 1.01                0.91                 nan                1.64               0.614                1.28               0.391
+  same model                                                     0.969               0.961               0.843                1.04                0.16                 1.1               0.176
+  context prior | pooled | seed 0                                0.977               0.525                7.74                1.73               0.643               0.557               0.666
+  no layer | trained generator | seed 0                           1.03               0.683                10.6                2.15               0.768                1.36               0.528
+  no layer | trained generator | seed 1                              1               0.677                11.2                 1.9               0.675                1.21               0.491
+  no layer | free analog k=10                                     1.02               0.701                11.6                1.95               0.723                 1.4               0.551
+
+chi1  (346 units, 71982 transitions in MD; 500 ps columns on 277 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                    1               0.994                 nan               0.985               0.231               0.936               0.272
+  same model                                                     0.996               0.998               0.928               0.962               0.161               0.948               0.226
+  context prior | pooled | seed 0                                0.994               0.933                1.67                1.01               0.173               0.859               0.258
+  no layer | trained generator | seed 0                           0.99               0.961                2.03                   1               0.162               0.893               0.256
+  no layer | trained generator | seed 1                          0.992               0.963                1.98                1.01               0.165               0.922               0.247
+  no layer | free analog k=10                                     1.01               0.973                1.99                1.04                0.16               0.961                0.24
+
+chi2  (177 units, 64861 transitions in MD; 500 ps columns on 46 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                0.995               0.985                 nan                   1               0.173               0.909               0.301
+  same model                                                         1               0.995               0.833               0.985              0.0842               0.902               0.249
+  context prior | pooled | seed 0                                 1.01               0.911                4.74                1.02               0.176               0.691               0.476
+  no layer | trained generator | seed 0                           1.01               0.972                4.87                1.01               0.171               0.857                0.26
+  no layer | trained generator | seed 1                           1.01               0.967                4.69                1.02               0.175               0.851               0.275
+  no layer | free analog k=10                                     1.02               0.976                4.77                1.04               0.166               0.887               0.232
+
+chi3  (55 units, 38672 transitions in MD; 500 ps columns on 0 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                0.989                   1                 nan                0.99               0.091                 nan                 nan
+  same model                                                     0.995               0.993               0.794                1.01              0.0733                 nan                 nan
+  context prior | pooled | seed 0                                0.995               0.959                1.13                1.02              0.0755                 nan                 nan
+  no layer | trained generator | seed 0                          0.985               0.968                1.34               0.985              0.0884                 nan                 nan
+  no layer | trained generator | seed 1                          0.986               0.966                 1.3                   1              0.0926                 nan                 nan
+  no layer | free analog k=10                                        1               0.971                1.32                1.03              0.0754                 nan                 nan
+
+chi4  (15 units, 13530 transitions in MD; 500 ps columns on 0 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                0.962               0.967                 nan                1.05               0.141                 nan                 nan
+  same model                                                     0.994               0.989                0.67                1.02              0.0969                 nan                 nan
+  context prior | pooled | seed 0                                0.995               0.985                1.17                1.06               0.117                 nan                 nan
+  no layer | trained generator | seed 0                          0.993               0.987                1.34                1.04               0.119                 nan                 nan
+  no layer | trained generator | seed 1                          0.994               0.985                1.23                1.05               0.136                 nan                 nan
+  no layer | free analog k=10                                     1.01               0.987                 1.4                1.12               0.134                 nan                 nan
+
+peptide slowest timescale, rollout / MD (second 50 ns), peptides with a resolved timescale
+  layer | generator                                           peptides        median ratio        median error      lower quartile      upper quartile
+  same model                                                        79               0.977                0.28               0.759                1.33
+  context prior | pooled | seed 0                                   78                0.63               0.538               0.467               0.929
+  no layer | trained generator | seed 0                             78               0.959               0.302               0.709                1.33
+  no layer | trained generator | seed 1                             78               0.981               0.375               0.686                1.43
+  no layer | free analog k=10                                       78                1.01               0.392               0.703                1.58
+
+wrote exp25_runs/val.json in 407 s

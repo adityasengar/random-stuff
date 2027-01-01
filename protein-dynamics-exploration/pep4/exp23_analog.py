@@ -106,13 +106,16 @@ if __name__ == "__main__":
     c = setup(a); gens, q, De, K, B, run, out, tag, t0 = (getattr(c, n) for n in "gens q De K B run out tag t0".split())
     Ds = frames(c.src, c.states, LAG); tid_s = Ds["seq"] * 3 + c.pos_class[None]; tid_e = De["seq"] * 3 + c.pos_class[None]
     if a.save:
-        from pep_common import load
+        from pep_common import load, SYMMETRIC
         fr = Analog(Ds, tid_s, K, a.k[0], False); S, A = rollout_free(fr, tid_e, De, c.STEPS, a.save_reps, a.save_reps, np.random.default_rng(2000))
         for r in range(a.save_reps):
             os.makedirs(f"{a.save}/rep{r}", exist_ok=True)
             for p, name in enumerate(De["names"]):
-                labs = load(name)[1]; cols = [(int(pp) - 1) * 6 + TORS.index(t) for pp, _, t in labs]
-                np.savez(f"{a.save}/rep{r}/{name}.npz", ang=A[1:, p, r][:, cols], labels=np.array([f"{pp}:{rr}:{t}" for pp, rr, t in labs]), dt_ps=float(LAG), n_frames=c.STEPS)
+                labs = load(name)[1]; cols = [(int(pp) - 1) * 6 + TORS.index(t) for pp, _, t in labs]; X = A[1:, p, r][:, cols].copy()
+                for j, (_, rr, t) in enumerate(labs):      # angles in memory are doubled for symmetric side chains, and `load` doubles what it reads: store the half
+                    if (rr, t) in SYMMETRIC:
+                        X[:, j] /= 2
+                np.savez(f"{a.save}/rep{r}/{name}.npz", ang=X, labels=np.array([f"{pp}:{rr}:{t}" for pp, rr, t in labs]), dt_ps=float(LAG), n_frames=c.STEPS)
         print(f"wrote {a.save_reps} replicas of the free analog generator for {len(De['names'])} peptides to {a.save}"); raise SystemExit
     run("context prior | pooled | seed 0", prior_layer(q, De["k"], B), None, "pooled", 0)      # the memoryless generator of Exp 20, and the "same model" row
     names = ["same model", "context prior | pooled | seed 0"]

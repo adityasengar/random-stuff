@@ -14,6 +14,6 @@ chi3        57        57   reference, 2nd 50 ns / 1st               1.00        
 chi4        20        20   generated                              0.99                1.00        0.98    0.10          nan     nan
 chi4        20        20   reference, 2nd 50 ns / 1st               0.99                0.98        1.00    0.13          nan     nan
 
-peptide slowest timescale, generated / reference (second 50 ns): 74 of 100 peptides resolved; median ratio 1.06, median absolute log error 0.39, quartiles 0.76 to 1.63
+peptide slowest timescale, generated / reference (second 50 ns): 75 of 100 peptides resolved; median ratio 1.05, median absolute log error 0.39, quartiles 0.78 to 1.64
 
 wrote exp24_runs/same_source.json

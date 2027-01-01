@@ -1,0 +1,37 @@
+100 peptides, 2 x 50 ns each, read every 50 ps
+
+Jensen-Shannon divergence of a torsion's histogram, 50 ns generated against 50 ns of MD; median over torsions (share of torsions above twice the MD value)
+  torsion      n                 MD halves                     MDGen                    analog                   trained              trained past             trained chain           trained chain 2
+  phi        300           0.0091 ( 0.00)            0.0189 ( 0.40)            0.0193 ( 0.42)            0.0188 ( 0.40)            0.0182 ( 0.36)            0.0161 ( 0.33)            0.0145 ( 0.30) 
+  psi        300           0.0162 ( 0.00)            0.0255 ( 0.32)            0.0305 ( 0.37)            0.0297 ( 0.34)            0.0261 ( 0.29)            0.0237 ( 0.25)            0.0231 ( 0.25) 
+  chi1       366           0.0126 ( 0.00)            0.0157 ( 0.18)            0.0160 ( 0.20)            0.0162 ( 0.20)            0.0170 ( 0.18)            0.0172 ( 0.20)            0.0165 ( 0.17) 
+  chi2       286           0.0107 ( 0.00)            0.0121 ( 0.10)            0.0127 ( 0.15)            0.0127 ( 0.17)            0.0126 ( 0.17)            0.0124 ( 0.12)            0.0123 ( 0.13) 
+  chi3        95           0.0097 ( 0.00)            0.0105 ( 0.00)            0.0100 ( 0.03)            0.0101 ( 0.00)            0.0102 ( 0.03)            0.0102 ( 0.01)            0.0103 ( 0.01) 
+  chi4        43           0.0082 ( 0.00)            0.0093 ( 0.07)            0.0092 ( 0.09)            0.0086 ( 0.09)            0.0089 ( 0.12)            0.0094 ( 0.07)            0.0094 ( 0.07) 
+  all       1390           0.0116 ( 0.00)            0.0149 ( 0.22)            0.0158 ( 0.26)            0.0156 ( 0.25)            0.0157 ( 0.23)            0.0144 ( 0.21)            0.0145 ( 0.19) 
+
+coupling between torsions of different residues: 7222 pairs in 100 peptides; mutual information above the time-shifted value, nats
+  source              mean per pair  adjacent res.  further apart   sum per peptide, median  share of MD sum   correlation with MD over pairs
+  MD                         0.0034         0.0052         0.0012                     0.187             1.00                              nan
+  MD first half              0.0034         0.0051         0.0013                     0.174             0.99                             0.24
+  MD second half             0.0033         0.0052         0.0011                     0.176             0.99                              nan
+  MDGen                      0.0021         0.0036         0.0004                     0.120             0.63                             0.32
+  analog                    -0.0001        -0.0001        -0.0000                     0.000            -0.02                             0.04
+  trained                   -0.0000         0.0001        -0.0001                    -0.009            -0.00                            -0.01
+  trained past               0.0017         0.0031         0.0000                     0.106             0.50                             0.22
+  trained chain              0.0023         0.0040         0.0002                     0.145             0.67                             0.26
+  trained chain 2            0.0023         0.0040         0.0002                     0.138             0.67                             0.23
+  (the row 'MD first half' is correlated with the second half: what one 50 ns piece of a correct model gives against another)
+
+the 5% of pairs with the most coupling in the first MD half (361 pairs, mean there 0.046 nats), read on a second 50 ns (mean, 95% interval over pairs):
+  MD second half 0.017 (0.014 to 0.021); MDGen 0.012 (0.010 to 0.015); analog 0.001 (-0.001 to 0.002); trained 0.001 (-0.001 to 0.002); trained past 0.008 (0.006 to 0.011); trained chain 0.009 (0.007 to 0.012); trained chain 2 0.009 (0.007 to 0.011)
+  which pairs these are: chi1-psi adjacent 77, phi-psi adjacent 61, chi1-phi adjacent 46, psi-psi adjacent 37, chi2-psi adjacent 24, chi1-chi1 adjacent 21, chi1-psi apart 16, chi2-phi adjacent 15
+  share of the MD coupling, summed over all pairs: MD first half 1.01 (0.81 to 1.26, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: MDGen 0.63 (0.54 to 0.74, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: analog -0.02 (-0.07 to 0.04, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: trained -0.00 (-0.05 to 0.06, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: trained past 0.50 (0.40 to 0.62, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: trained chain 0.67 (0.56 to 0.80, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: trained chain 2 0.67 (0.56 to 0.80, bootstrap over peptides)
+
+wrote exp26_runs/test_trained.json

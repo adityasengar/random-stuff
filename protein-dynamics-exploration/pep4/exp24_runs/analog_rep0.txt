@@ -1,0 +1,19 @@
+100 peptides; reference 100 ns, generated 100 ns, both read every 50 ps
+
+torsion  units with ref.   source                    transitions 50 ps  transitions 500 ps  time 50 ps   error  time 500 ps   error
+phi        275         0   generated                              0.97                0.89         nan     nan          nan     nan
+phi        275         3   reference, 2nd 50 ns / 1st               1.00                0.97         nan     nan          nan     nan
+psi         55        26   generated                              1.16                0.83        1.29    0.47         0.75    0.64
+psi         55        28   reference, 2nd 50 ns / 1st               0.97                1.11        1.11    0.30         1.11    0.27
+chi1       347       347   generated                              1.00                0.96        1.02    0.18         0.95    0.26
+chi1       347       344   reference, 2nd 50 ns / 1st               1.01                1.01        1.00    0.21         0.94    0.31
+chi2       184       182   generated                              1.01                0.98        1.02    0.16         0.96    0.24
+chi2       184       182   reference, 2nd 50 ns / 1st               1.01                1.00        1.03    0.19         1.12    0.22
+chi3        57        57   generated                              1.01                0.98        1.03    0.10          nan     nan
+chi3        57        57   reference, 2nd 50 ns / 1st               0.99                1.00        0.93    0.14          nan     nan
+chi4        20        20   generated                              1.01                1.01        1.03    0.13          nan     nan
+chi4        20        20   reference, 2nd 50 ns / 1st               1.02                1.00        0.98    0.13          nan     nan
+
+peptide slowest timescale, generated / reference (second 50 ns): 67 of 100 peptides resolved; median ratio 0.80, median absolute log error 0.35, quartiles 0.59 to 1.29
+
+wrote exp24_runs/analog_rep0.json

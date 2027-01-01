@@ -678,7 +678,7 @@ Seed ranges of the cross-entropies are at most 0.003 (structure classifier on ch
 - The "events the predictor is worth" measure of Exp 18 was computed too (`exp19_runs/test.json`) but is unstable when the totals are off, and is not used here.
 - The anchored column of the relaxation-time table carries no independent information: with the rates rescaled to the context prior's, its relaxation times are the prior's by construction. The small differences in the table come from rescaling over all 100 ns of frames while averaging the rates over the first 50 ns (audit of 29 Dec 2026). The anchored classifier's own evidence is the cross-entropy table.
 - The rehearsal (`--dev`) of this experiment and of Exp 20 is not a clean hold-out: its 40 peptides are also the early-stopping set of the classifiers and the set the classifier's regularisation was tuned on, and the states and the prior settings come from all 400 training peptides. Rehearsal numbers for the classifiers are therefore optimistic. The test peptides are not touched by any of this.
-- The same 100 test peptides are scored in Exp 18, 19, 20 and 22, each designed after the previous one's test tables had been read. They are no longer a fresh test set for the project as a whole.
+- The same 100 test peptides are scored in Exp 18, 19 and 20, each designed after the previous one's test tables had been read, and again in Exp 23 and 24. They are no longer a fresh test set for the project as a whole.
 
 ## Exp 20: the layers of Exp 19 in closed loop (rollouts), on unseen peptides
 
@@ -721,10 +721,10 @@ At a lag of 50 ps the anchored classifier is at 1.00 to 1.03 on chi1 to chi4 and
 | Torsion | Counted at 50 ps: context prior | with long-lag target | Counted at 500 ps: context prior | with long-lag target |
 |---|---|---|---|---|
 | phi | 0.95 | 1.09 | 0.81 | 0.94 |
-| psi | 1.08 | 1.97 | 0.61 | 0.95 |
+| psi | 1.08 | 1.97 | 0.60 | 0.95 |
 | chi1 | 0.99 | 1.12 | 0.93 | 0.97 |
 | chi2 | 1.01 | 1.36 | 0.93 | 1.01 |
-| chi3 | 1.00 | 1.15 | 0.97 | 0.99 |
+| chi3 | 1.00 | 1.15 | 0.96 | 0.99 |
 | chi4 | 1.00 | 1.11 | 0.99 | 1.00 |
 
 The deviance of the 50 ps counts rises with it: 6.6 to 21 on chi2, 1.3 to 13 on chi3, 1.5 to 21 on chi4.
@@ -742,7 +742,7 @@ The deviance of the 50 ps counts rises with it: 6.6 to 21 on chi2, 1.3 to 13 on 
 
 Two quarters of the MD against each other give a ratio of 1.18 and an error of 0.47 on 66 peptides; that compares 25 ns pieces and is not the floor of the rows above. The same-model row is.
 
-**The same on 100 fresh peptides.** The test peptides above had been scored by Exp 18 and 19 before. The 100 peptides of the MDGen validation split had not been used by anything here; they were scored once with the same code (`exp20_runs/val.txt`).
+**The same on 100 fresh peptides.** The test peptides above had been scored by Exp 18 and 19 before. The 100 peptides of the MDGen validation split had not been used by anything here. Exp 20, 22 and 23 were scored on them in one batch on 29 Dec 2026, each once and after all three had been rehearsed on held-out training peptides, so none of the three designs followed a validation table (`exp20_runs/val.txt`). Anything designed after that batch is not fresh to them.
 
 | | Same model | Context prior | Structure classifier | Anchored classifier | Context prior, long lag | Anchored, long lag |
 |---|---|---|---|---|---|---|
@@ -762,11 +762,11 @@ The findings below hold on these peptides too: the classifier has less than half
 
 **Findings**
 
-- **Anchoring holds in closed loop, with no MD of the peptide.** Left alone, the structure classifier produces half the backbone flips MD shows (2.09) and is off by 6 to 8% on every side-chain torsion. Calibrated on its own generated frames toward the pooled rates, it is within 1% on the side chains and at 0.97 on flips, which is inside the sampling error. Its unit relaxation times at 50 ps then match the counted prior's (median error 0.17, 0.15, 0.10, 0.12 on chi1 to chi4, against 0.22, 0.19, 0.14, 0.33 for the plain classifier; a correct model reads 0.14, 0.09, 0.06, 0.09). The side-chain part of this restates Exp 18: the context prior was already known to be calibrated to 1% on these peptides, and anchoring hands the classifier that calibration. On chi2 the sign of the classifier's error differs from Exp 19 (too many transitions in rollout, about right along MD frames).
-- **A rollout that reproduces the 50 ps rates is too fast on psi and chi2, and at the peptide level.** Unit relaxation times at 500 ps are 0.65 to 0.76 of MD on psi and 0.76 to 0.83 on chi2, where a correct model reads 1.04 to 1.08. Chi1 is close (0.92 to 0.99). The peptide timescale is 0.54 to 0.59 of MD where a correct model reads 1.13, with an error about twice the same-model floor. Too fast is what ProtWorld reports for its tetrapeptide rollouts; across published emulators the direction is mixed (HANDOFF, literature check). Exp 21 looks at where the missing memory is.
+- **Anchoring holds in closed loop, with no MD of the peptide.** Left alone, the structure classifier produces half the backbone flips MD shows (2.09) and is off by 6 to 8% on every side-chain torsion. Calibrated on its own generated frames toward the pooled rates, it is within 1% on the side chains and at 0.97 on flips, which is inside the sampling error; on psi it is at 1.08, the prior's own error there. Its unit relaxation times at 50 ps then match the counted prior's (median error 0.17, 0.15, 0.10, 0.12 on chi1 to chi4, against 0.22, 0.19, 0.14, 0.33 for the plain classifier; a correct model reads 0.14, 0.09, 0.06, 0.09). The side-chain part of this restates Exp 18: the context prior was already known to be calibrated to 1% on these peptides, and anchoring hands the classifier that calibration. On chi2 the sign of the classifier's error differs from Exp 19 (too many transitions in rollout, about right along MD frames).
+- **A rollout that reproduces the 50 ps rates is too fast on psi and chi2, and at the peptide level.** Unit relaxation times at 500 ps are 0.65 to 0.76 of MD on psi and 0.76 to 0.83 on chi2, where a correct model reads 1.01 to 1.03 (lowest of eight draws 0.88 to 0.91). Chi1 is close (0.92 to 0.99 against 0.98). The peptide timescale is 0.54 to 0.59 of MD where a correct model reads 1.09 (1.01 to 1.13), with an error about twice the correct-model one. Too fast is what ProtWorld reports for its tetrapeptide rollouts; across published emulators the direction is mixed (HANDOFF, literature check). Exp 21 looks at where the missing memory is.
 - **The classifier may carry a little of the memory.** At 500 ps the anchored classifier is above the context prior on chi2 (0.83 against 0.76) and psi (0.76 against 0.65). The psi difference rests on 11 units.
 - **A long-lag target trades the 50 ps rates for the 500 ps ones.** It brings the 500 ps unit times to 0.96 to 1.05 on chi1 and chi2 and the transition counts at a 500 ps lag to within 6%. In exchange MD has 11 to 36% more transitions at 50 ps than the rollout on the side chains and twice as many on psi, where the target also overshoots the time (1.20 to 1.36). The peptide timescale moves from 0.54 to 0.59 up to 0.66 to 0.67: still a third too fast. A single rate per transition cannot match both lags.
-- **Two memoryless generators gave similar results.** Frames from training peptides and frames from the peptide's own MD gave peptide ratios within 0.06 of each other, and 89% of all table entries within 0.02. For the context-prior rows this is true by construction at the unit level, since that layer ignores the frame. Unseen state combinations: 0.03 to 0.07% of residue draws with the pooled generator, 0.6 to 2.4% with the peptide's own.
+- **Two memoryless generators gave similar results.** Frames from training peptides and frames from the peptide's own MD gave peptide ratios within 0.06 of each other, and 84% of the ratio entries within 0.02 (71% when the deviance and error columns are counted too; audit). For the context-prior rows this is true by construction at the unit level, since that layer ignores the frame. Unseen state combinations: 0.03 to 0.07% of residue draws with the pooled generator, 0.6 to 2.4% with the peptide's own.
 
 **What this adds to the method.** One-step rates at 50 ps are not enough: either the layer needs memory (Exp 22), or the generator must carry it in the frame, or the step must be longer. A constraint on what the rollout shows at a long lag, instead of the one-step rate, is untested; the one tried here was one scalar per unit and pays at 50 ps.
 
@@ -776,6 +776,19 @@ The findings below hold on these peptides too: the classifier has less than half
 - "Resolved" selects peptides whose MD timescale is 0.6 to 5 ns. 27 of the 33 others are left out for being slower than 5 ns; over all 100 peptides the context prior's median ratio is 0.44. With 10 or 50 states, or a lag of 100 or 400 ps, it stays between 0.50 and 0.55; with the two MD halves swapped it is 0.63 (audit).
 - The long-lag target was designed after seeing the rehearsal, and the rehearsal peptides are not a clean hold-out (Exp 19, caveats). These test peptides had already been scored in Exp 18 and 19.
 - Backbone flips have no reference time, as before, and the long-lag factor for phi is mostly estimation noise (audit).
+- The same-model entries of the relaxation-time columns and of the peptide row are on slightly different sets from the rows next to them, because a unit or peptide counts when its reference is resolved and the reference differs: 22, 278 and 56 units against the 11, 264 and 49 in the row labels on the test peptides; 16, 282 and 50 against 13, 277 and 46 on the fresh ones; 79 peptides against 78.
+
+**The "same model" row is one draw; what a correct model reads is a distribution (second audit, 1 Jan 2027).** The row lets replica 0 of a rollout play the MD. Letting each of the eight kept replicas play it in turn gives the spread, and shows that replica 0 on the fresh peptides was the lowest of the eight. The rollout code now prints this on every run (`same model, draws` in the result files; the numbers below are from `exp25_runs/`, which share the context-prior rollout with Exp 20, 22 and 23).
+
+| What a correct model reads, mean over eight draws (lowest to highest) | Rehearsal (40 peptides) | Fresh (validation) | Test |
+|---|---|---|---|
+| Peptide timescale, rollout / MD | 1.08 (0.92 to 1.22) | 1.11 (0.98 to 1.17) | 1.09 (1.01 to 1.13) |
+| Its error | 0.28 (0.18 to 0.41) | 0.28 (0.24 to 0.34) | 0.29 (0.25 to 0.37) |
+| chi1 time at 500 ps | 0.99 (0.94 to 1.01) | 0.98 (0.94 to 1.00) | 0.98 (0.95 to 1.01) |
+| chi2 time at 500 ps | 1.02 (0.92 to 1.11) | 0.99 (0.88 to 1.07) | 1.01 (0.91 to 1.08) |
+| psi time at 500 ps | 1.09 (0.85 to 1.26) | 1.00 (0.83 to 1.11) | 1.03 (0.88 to 1.17) |
+
+So a correct model reads about 1.1 at the peptide level on every set, not the 0.98 the single draw gave on the fresh peptides, and a median over peptides moves by up to 0.1 from draw to draw. The "same model" rows in the tables of Exp 20, 22, 23 and 25 are that single draw and are left as they were run; the statements in the text now use the eight-draw values. Against them the memoryless layers read 0.50 to 0.57 of a correct model on both sets, which agree better across the two sets than the single draws suggested (0.48 and 0.64).
 
 **What the audit changed (29 Dec 2026).** The first version of this section is in the git history (commit `3de8c2f`).
 
@@ -789,7 +802,7 @@ The findings below hold on these peptides too: the classifier has less than half
 
 Exp 20 found that rollouts which reproduce the 50 ps rates relax too fast, and its first write-up put that down to re-crossings of state boundaries without testing it. This is the test (`pep4/exp21_memory.py`, output in `pep4/exp21_runs/train.txt`). It also replaces the planned repeat of Exp 18 to 20 with core-set states.
 
-One measurement for every row: fit a 50 ps Markov model on a 50 ns half of a trajectory, simulate it for 50 ns eight times, read the unit's slowest relaxation time at a 500 ps lag from each simulated chain with the estimator used for MD, and divide by the time read from the MD half. 1.0 means the 50 ps model reproduces the unit's 500 ps relaxation. 150 training peptides; units with a relaxation time of at least 250 ps at a 50 ps lag and at least 50 transitions (16 psi, 150 chi1, 62 chi2 units, two halves each; no chi3, chi4 or phi unit qualifies).
+One measurement for every row: fit a 50 ps Markov model on a 50 ns half of a trajectory, simulate it for 50 ns eight times, read the unit's slowest relaxation time at a 500 ps lag from each simulated chain with the estimator used for MD, and divide by the time read from the MD half. 1.0 means the 50 ps model reproduces the unit's 500 ps relaxation. 150 training peptides; units with a relaxation time of at least 250 ps at a 50 ps lag and at least 50 transitions (16 psi, the first 150 qualifying chi1 and 62 chi2 units, two halves each; no chi3, chi4 or phi unit qualifies).
 
 | 50 ps Markov model on | psi | chi1 | chi2 | States of the model (median) |
 |---|---|---|---|---|
@@ -806,8 +819,9 @@ Core-set states: a frame keeps the state of the last core its torsion visited, s
 **Findings**
 
 - **The memory is real for psi and chi2 and small for chi1.** A chain with the unit's own 50 ps rates relaxes at 0.47 (psi), 0.73 (chi2) and 0.90 (chi1) of the MD time at a 500 ps lag. Chi3, chi4 and phi cannot be judged at this lag.
-- **Neither explanation accounts for it alone.** Core-set states recover roughly a third of the gap on psi and chi2 and nothing on chi1. Conditioning on the rest of the residue recovers about as much (chi2 0.73 to 0.84, psi 0.47 to 0.63).
-- **The whole-peptide row is not evidence.** It reaches 0.97 to 0.99, but a model with 150 to 240 states fitted from 1,000 frames partly memorises the trajectory.
+- **Neither explanation accounts for it alone.** Core-set states recover between a tenth and a third of the gap on psi and between a fifth and a third on chi2, depending on the core width, and nothing on chi1. Conditioning on the rest of the residue recovers about as much (chi2 0.73 to 0.84, psi 0.47 to 0.63).
+- **Controls (second audit, 1 Jan 2027).** Units that are Markov at 50 ps by construction read 0.97 to 1.01 on chi1 and chi2 and 0.92 to 0.97 on psi through this measurement, so the equal-length construction is sound and the psi value carries a bias of a few percent. A different random stream moves entries by up to 0.04. Conditioning on unrelated extra states of the same number gives 0.77 on chi2 and 0.52 on psi, against 0.84 to 0.88 and 0.61 to 0.63 for the real rest of the residue: the gain from the residue's other torsions is not an artefact of having more states.
+- **The whole-peptide row is not evidence.** It reaches 0.85 on psi and 0.97 to 0.99 on chi1 and chi2, but a model with 150 to 240 states fitted from 1,000 frames partly memorises the trajectory.
 
 **Correction (29 Dec 2026).** The first version of this section compared a model's exact prediction with a finite MD estimate and selected units on the noisy 500 ps time. Both inflate the effect; it reported 0.48, 0.90, 0.66 for the unit alone and concluded that "most of the memory is in the other torsions" (0.88 for chi2 with the residue). At equal lengths that conclusion does not hold: the residue recovers about a third.
 
@@ -844,8 +858,8 @@ Without anchoring the history layer has the same wrong totals as the plain class
 **Findings**
 
 - **History does not lower the one-step loss**, except slightly on psi. Judged by cross-entropy the history is worthless.
-- **In rollouts it restores most of the unit-level memory.** With anchoring, the relaxation times at 500 ps move from 0.87 to 0.94 on chi1 and from 0.74 to 0.86 on chi2, where a correct model reads 0.95 and 0.90, and the chi2 error falls to the same-model floor. This is the second case here of a property of rollouts that the training loss does not show (after the event totals of Exp 19).
-- **The peptide timescale moves little** (0.68 to 0.73). Exp 23 shows why: with a memoryless generator most of that gap is not the layer's.
+- **In rollouts it restores half to two thirds of the unit-level memory.** With anchoring, the relaxation times at 500 ps move from 0.87 to 0.94 on chi1 and from 0.74 to 0.86 on chi2, where a correct model reads 0.98 (0.94 to 1.00 over eight draws) and 0.99 (0.88 to 1.07): about two thirds of the gap on chi1 and half on chi2. The gain itself is firm, since both rows share the reference. This is the second case here of a property of rollouts that the training loss does not show (after the event totals of Exp 19).
+- **The peptide timescale is not shown to move** (0.68 to 0.73 on 78 peptides; a difference of 0.05 is not resolved there). Exp 23 changes the generator instead.
 - Anchoring is needed for either layer: the history layer alone has the plain classifier's totals.
 
 **Caveats:** psi rests on 13 units whose MD halves disagree (1.28); the history features were chosen once, not tuned; one network size.
@@ -857,7 +871,7 @@ In Exp 20 the generator was memoryless: the next frame depended on the chosen st
 - **Analog generator.** The next torsions of a residue are copied from a stored pair (frame, frame 50 ps later) of a training-peptide residue of the same type and chain position: one of the 10 pairs whose first frame is nearest to the residue's current torsions. Nothing is trained. The name is from analog forecasting in meteorology.
 - **With a layer.** The layer picks the next states as in Exp 20; the pair is taken among pairs that end in those states.
 - **Without a layer ("free").** No states and no layer: the pair is taken among all pairs of that residue type and position. The states are read off the frame afterwards, for scoring only.
-- **Peptides.** The 100 peptides of the MDGen validation split (`pep4/4AA_val.csv`), which no earlier experiment here had used. Rehearsed on the 40 held-out training peptides with 2, 10 and 50 neighbours (`exp23_runs/dev.txt`, `dev_k2_k50.txt`: the peptide ratios moved by at most 0.03 for the free generator); then scored once with 10 (`exp23_runs/val.txt`). Three classifier seeds, 16 replicas of 100 ns.
+- **Peptides.** The 100 peptides of the MDGen validation split (`pep4/4AA_val.csv`), scored in the same batch as Exp 20 and 22, before any validation table had been read (see Exp 20). Rehearsed on the 40 held-out training peptides with 2, 10 and 50 neighbours (`exp23_runs/dev.txt`, `dev_k2_k50.txt`: the peptide ratios moved by at most 0.03 for the free generator); then scored once with 10 (`exp23_runs/val.txt`). Three classifier seeds, 16 replicas of 100 ns.
 
 **Slowest timescale of the peptide, rollout / MD** (read-out of Exp 20; 78 of 100 peptides resolved)
 
@@ -881,7 +895,7 @@ In Exp 20 the generator was memoryless: the next frame depended on the chosen st
 | Anchored classifier | analog | 0.79 (0.75 to 0.84) | 0.45 (0.44 to 0.48) |
 | None | free analog | 0.92 | 0.30 |
 
-Unit relaxation times at 500 ps for the free generator on these peptides: 0.99 (chi1) and 0.94 (chi2), where a correct model reads 1.00 and 1.04. Scored from a single 100 ns trajectory per peptide, as MDGen will be, two replicas of the free generator read 0.78 and 0.93, and a correct model has an error of 0.39 (`pep4/exp20_external.py`).
+Unit relaxation times at 500 ps for the free generator on these peptides: 0.99 (chi1) and 0.94 (chi2), where a correct model reads 0.98 and 1.01 (eight draws: 0.95 to 1.01 and 0.91 to 1.08). Scored from a single 100 ns trajectory per peptide, as MDGen is in Exp 24, two replicas of the free generator read 0.80 and 0.94, where a correct model reads 1.06 (0.96 to 1.12) with an error of 0.30 (`pep4/exp20_external.py`).
 
 **Slowest relaxation time of a unit at a 500 ps lag, rollout / MD** (units resolved at that lag)
 
@@ -902,45 +916,46 @@ Unit relaxation times at 500 ps for the free generator on these peptides: 0.99 (
 | chi3 (38,672) | 1.00 | 1.00 | 0.94 (0.92 to 0.94) | 1.00 | 1.00 |
 | chi4 (13,530) | 0.99 | 1.00 | 0.93 (0.92 to 0.94) | 1.00 | 1.01 |
 
-Per-unit deviance of the counts (lower is better; same model 0.7 to 1.1): context prior 1.8 to 1.9 (phi), 7.4 (psi), 1.7, 4.8, 1.1, 1.2 (chi1 to chi4); free analog 1.7, 11.6, 2.0, 4.8, 1.3, 1.4.
+Per-unit deviance of the counts (lower is better; same model 0.7 to 1.1): context prior 1.8 to 1.9 (phi), 7.4 to 7.7 (psi), 1.7, 4.8, 1.1, 1.2 (chi1 to chi4); free analog 1.7, 11.6, 2.0, 4.8, 1.3, 1.4.
 
 **Findings**
 
-- **Most of the gap at the peptide level was the memoryless generator.** With the same layer and the same rates, giving the generator the previous frame moves the peptide timescale from 0.63 to 0.80 of MD and the error from 0.54 to 0.39 (a correct model: 0.98 and 0.28).
-- **The generator without any layer is the closest row on both sets of peptides.** Its median ratio is 1.01 on the fresh peptides and 0.92 on the test peptides (a correct model: 0.98 and 1.13), so "no bias" holds on one set and a bias of up to 20% cannot be excluded on the other. Its unit relaxation times at 500 ps equal the same-model value on chi1 (0.96 against 0.95) and chi2 (0.89 against 0.90). Its totals are within 2% on psi and the side chains; on backbone flips it has 12% too few, about twice the sampling error. Its error at the peptide level (0.39) is no better than the anchored classifier's with the same generator (0.34): it is unbiased, not more accurate per peptide.
-- **A layer that picks states at 50 ps removes memory the frame carries.** With the analog generator the layers still read 0.71 to 0.76 on chi2 at 500 ps, as in Exp 20, where the free generator reads 0.89. The peptide ratio with a layer stays below 1 (0.80 to 0.87).
+- **About two fifths of the gap at the peptide level was the memoryless generator.** With the same layer and the same rates, giving the generator the previous frame moves the peptide timescale from 0.63 to 0.80 of MD and the error from 0.54 to 0.39 on the fresh peptides (a correct model: 1.11 and 0.28), and from 0.54 to 0.74 on the test peptides (a correct model: 1.09). That closes 35 to 45% of the gap on both sets.
+- **The generator without any layer is the closest row on both sets of peptides, and is 10 to 20% too fast.** Its median ratio is 1.01 on the fresh peptides and 0.92 on the test peptides, where a correct model reads 1.11 (0.98 to 1.17 over eight draws) and 1.09 (1.01 to 1.13): 0.91 and 0.84 of the correct-model value, below every draw on the test peptides and below seven of eight on the fresh ones. On the rehearsal peptides it reads 0.83 against 1.08. Single trajectories on the test peptides read 0.80 and 0.94 against 1.06 (Exp 24). The first version of this section called it unbiased on the strength of one low draw of the correct-model row. Its unit relaxation times at 500 ps are inside the correct-model range: chi1 0.96 and 0.99 (range 0.94 to 1.01), chi2 0.89 and 0.94 (0.88 to 1.08), at the lower edge on the fresh peptides. Transition totals, MD / rollout: side chains within 2% on both sets; psi 1.02 on the fresh peptides and 1.13 to 1.16 on the test peptides; backbone flips 1.12 on the fresh peptides (11% too few, about twice the sampling error) and 0.97 to 0.99 on the test peptides. Its error at the peptide level (0.39) cannot be told apart from the anchored classifier's with the same generator (0.34).
+- **With a 50 ps layer on top the rollout is faster on both sets; the cause was not isolated.** Peptide ratio 0.80 to 0.87 with a layer against 1.01 without on the fresh peptides, and 0.74 to 0.79 against 0.92 on the test peptides. On chi2 at 500 ps the layers read 0.71 to 0.76 against 0.89 on the fresh peptides; on the test peptides 0.74 to 0.79 (context prior, plain classifier) and 0.84 to 0.92 (anchored classifier) against 0.94. Two explanations are open: the layer fixes the next state without the memory the frame carries, or the neighbours come from a smaller pool once the next state is fixed. The structure classifier does see the frame, so the first cannot be the whole story for that row.
 - **Anchoring is confirmed on fresh peptides.** The plain classifier has less than half of MD's backbone flips (2.07 to 2.62) and is 3 to 9% off on the side chains; anchored it is at 1.08 on flips, 1.00 on psi and within 1% on the side chains.
-- **Rehearsal only: a layer with memory does not have that cost.** On the 40 held-out training peptides the anchored history layer of Exp 22 with the analog generator reads 0.89 (0.86 to 0.94 over three seeds, error 0.31 to 0.33), against 0.80 (0.76 to 0.83) for the anchored classifier without history and 0.83 (error 0.34) for the free generator; a correct model reads 1.07 (0.24) there (`exp23_runs/dev_history.txt`). Thirty resolved peptides, not a clean hold-out for the classifiers, and not run on the fresh peptides.
+- **Rehearsal only: a history layer does not separate from the other rows.** On the 40 held-out training peptides the anchored history layer of Exp 22 with the analog generator reads 0.89 (0.86 to 0.94 over three seeds, error 0.31 to 0.33), against 0.80 (0.76 to 0.83) for the anchored classifier without history and 0.83 (error 0.34, one rollout seed) for the free generator; a correct model reads 1.07 (0.24) there (`exp23_runs/dev_history.txt`). Thirty resolved peptides: differences of this size are not resolved, and the cost of a layer seen on the other two sets (0.80 against 0.83) is itself absent here. Not a clean hold-out for the classifiers, and not run on the fresh peptides.
 - **Per-unit rates are where the free generator is weaker.** Its deviance is above the context prior's on psi, chi1, chi3 and chi4. It knows the residue type and position only; the context prior also knows the neighbours.
 
-**What this means for the method.** A stored-pairs generator with nothing trained reads 0.9 to 1.0 of the MD peptide timescale on unseen peptides, and a discrete layer at this step makes it worse. The kinetic layer of Exp 18 to 20 is therefore not the route to the long timescales; what survives of it is the anchoring of event totals, and the pooled rate model as a calibration target. Exp 24 measures MDGen through the same read-out. The procedure is the analog Markov chain of climate science (Yiou 2014; Miloshevich et al., arXiv 2307.09060), and nearest-neighbour propagation of MD data exists for single systems (data-driven Langevin equation, Hegger & Stock 2009). Its use across molecules, as an emulator or as a baseline for one, was not found (HANDOFF, novelty check of the analog generator).
+**What this means for the method.** A stored-pairs generator with nothing trained reads 0.84 to 0.91 of what a correct model reads for the peptide timescale on unseen peptides (1.01 and 0.92 of MD, against 1.11 and 1.09), where the memoryless layers read 0.50 to 0.57, and a discrete layer at this step made it faster. The kinetic layer of Exp 18 to 20 was therefore not the route to the long timescales here (tetrapeptides, torsion space, one stand-in generator, one rollout seed); what survives of it is the anchoring of event totals, and the pooled rate model as a calibration target. Exp 24 measures MDGen through the same read-out. The procedure is the analog Markov chain of climate science (Yiou 2014; Miloshevich et al., arXiv 2307.09060), and nearest-neighbour propagation of MD data exists for single systems (data-driven Langevin equation, Hegger & Stock 2009). Its use across molecules, as an emulator or as a baseline for one, was not found (HANDOFF, novelty check of the analog generator).
 
 **Caveats**
 
 - Torsions only, and each residue is drawn independently of the others given its own previous frame, so coupling between residues is absent. Tetrapeptides in the same solvent and force field as the stored pairs; nothing here says it carries to proteins.
 - The analog generator copies real MD frames, so its frames are valid by construction. A trained generator has no such guarantee, and none was tested.
-- One rollout seed for the free generator and the context prior; no interval on the peptide ratios. The same-model row has quartiles 0.76 to 1.33, so differences of 0.05 between rows are not resolved.
+- One rollout seed for the free generator and the context prior. Bootstrap intervals over peptides for the free generator: 0.89 to 1.24 on the fresh peptides and 0.78 to 1.02 on the test peptides (audit). A median moved from 1.01 to 1.09 when 15 peptides changed slightly, so differences under about 0.1 between rows are not resolved.
+- **Does it replay its library? No (audit).** 9.8% of steps continue the pair drawn the step before, the mean run along one stored trajectory is 1.11 steps and the longest 350 ps. Forbidding the continuing pair moves the peptide ratio from 1.01 to 0.94 on the fresh peptides and from 0.92 to 0.87 on the test peptides, and unit times by 0.03 at most. No test or validation sequence is in the library and no pair crosses a trajectory boundary. Removing library peptides that share three of four residues with the evaluated one (17 fresh and 14 test peptides have such neighbours) changes those peptides by a factor of 1.07 (0.99 to 1.23) and 1.03 (0.95 to 1.10).
 - Psi rests on 13 units and its MD halves disagree (1.28).
 - Backbone flips still have no reference time.
 
 ## Exp 24: MDGen through the same read-outs, next to the analog generator (100 test peptides)
 
-The first trained emulator scored in this project. MDGen's published forward-simulation model (Jing et al. 2024; repository commit `81482a403b`, checkpoint `forward_sim.ckpt`) generated one 100 ns trajectory for each of its 100 test tetrapeptides, started from the first MD frame, as ten chained 10 ns windows. It ran on a laptop CPU with the published sampler unchanged (`cluster/mdgen_local_cpu.sh`, about 20 minutes per peptide; the edits are the device, a seed and the two fixes in `cluster/README.md`). The analog generator of Exp 23 was run for the same peptides, two independent 100 ns trajectories each. All three were converted to torsions and scored by one tool against the same MD (`pep4/exp20_external.py`, via `cluster/score_mdgen_local.sh`; results in `pep4/exp24_runs/`). Everything is read every 50 ps.
+The first trained emulator scored in this project. MDGen's published forward-simulation model (Jing et al. 2024; repository commit `81482a403b`, checkpoint `forward_sim.ckpt`) generated one 100 ns trajectory for each of its 100 test tetrapeptides, started from the first MD frame, as ten chained 10 ns windows. It ran on a laptop CPU with the published sampler unchanged (`cluster/mdgen_local_cpu.sh`, about 20 minutes per peptide; the edits are the device, a seed, skipping finished peptides and the two fixes in `cluster/README.md`). The analog generator of Exp 23 was run for the same peptides, two independent 100 ns trajectories each. All three were converted to torsions and scored by one tool against the same MD (`pep4/exp20_external.py`, via `cluster/score_mdgen_local.sh`; results in `pep4/exp24_runs/`). Everything is read every 50 ps.
 
-**Peptide slowest timescale, generated / MD** (67 of 100 peptides resolved; brackets are bootstrap 95% intervals over peptides)
+**Peptide slowest timescale, generated / MD** (67 of 100 peptides resolved; brackets are bootstrap 95% intervals over peptides, and for the first row the spread over eight draws, `pep4/exp24_runs/null/summary.txt`)
 
 | Source | Median ratio | Median absolute log error |
 |---|---|---|
-| A correct model (analog replica 2 against replica 1 as the reference; 74 peptides) | 1.06 | 0.39 |
+| A correct model, eight draws (one analog trajectory scored against another as the reference; 71 to 85 peptides) | 1.06 (sd 0.05; 0.96 to 1.12) | 0.30 (sd 0.04; 0.24 to 0.36) |
 | MDGen | 0.83 (0.68 to 0.98) | 0.39 (0.30 to 0.49) |
-| Analog generator, replica 1 | 0.78 (0.72 to 0.93) | 0.39 (0.31 to 0.53) |
-| Analog generator, replica 2 | 0.93 (0.81 to 1.11) | 0.42 (0.25 to 0.57) |
+| Analog generator, replica 1 | 0.80 (0.73 to 0.92) | 0.35 (0.30 to 0.46) |
+| Analog generator, replica 2 | 0.94 (0.81 to 1.12) | 0.41 (0.26 to 0.57) |
 
-Paired over peptides, MDGen's absolute log error minus the analog generator's is +0.01 (-0.10 to +0.12) against replica 1 and -0.03 (-0.13 to +0.09) against replica 2. The per-peptide log ratios of MDGen and the analog generator correlate at 0.60 to 0.65, and those of the two analog replicas at 0.71: most of the per-peptide error is shared, so it comes from the 50 ns MD reference and not from the generators.
+Intervals, paired differences and correlations: `pep4/exp24_intervals.py`, output in `pep4/exp24_runs/intervals.txt`. Paired over peptides, the mean of MDGen's absolute log error minus the analog generator's is +0.02 (-0.09 to +0.13) against replica 1 and -0.03 (-0.13 to +0.08) against replica 2; MDGen's log ratio minus the analog generator's has a median of -0.02 (-0.18 to +0.15) and -0.17 (-0.30 to -0.05). The per-peptide log ratios of MDGen and the analog generator correlate at 0.60 to 0.65, and those of the two analog replicas at 0.72: 60 to 70% of the variance of a per-peptide log ratio is common to two sources. That is what is expected if the 50 ns MD reference dominates the error; a bias on particular peptides that both generators share is not excluded.
 
 **Per torsion** (transitions: MD / generated, above 1 means too few generated; relaxation times: generated / MD, median over units, below 1 means too fast)
 
-| | MDGen | Analog, replica 1 | Analog, replica 2 | MD, second 50 ns / first |
+| | MDGen | Analog, replica 1 | Analog, replica 2 | MD, second 50 ns scored against the first |
 |---|---|---|---|---|
 | phi transitions (275 units) | 1.15 | 0.97 | 0.99 | 1.00 |
 | phi transitions counted at a 500 ps lag | 1.34 | 0.89 | 0.92 | 0.97 |
@@ -948,28 +963,156 @@ Paired over peptides, MDGen's absolute log error minus the analog generator's is
 | chi1 transitions (347 units) | 0.95 | 1.00 | 1.00 | 1.01 |
 | chi2, chi3, chi4 transitions | 0.99, 1.00, 1.01 | 1.01, 1.01, 1.01 | 1.01, 1.00, 1.01 | 1.01, 0.99, 1.02 |
 | chi1 time at 50 ps (347 units) | 0.86 | 1.02 | 1.04 | 1.00 |
-| chi1 time at 500 ps | 0.84 | 0.95 | 0.94 | 0.94 |
+| chi1 time at 500 ps (272 units) | 0.84 | 0.95 | 0.94 | 0.94 |
 | chi2 time at 50 ps (182 units) | 0.93 | 1.02 | 1.03 | 1.03 |
-| chi2 time at 500 ps | 0.90 | 0.96 | 0.97 | 1.12 |
+| chi2 time at 500 ps (57 units) | 0.90 | 0.96 | 0.97 | 1.12 |
 | psi time at 50 ps (26 units) | 0.83 | 1.29 | 1.22 | 1.11 |
-| psi time at 500 ps | 0.68 | 0.75 | 0.84 | 1.11 |
+| psi time at 500 ps (21 units) | 0.68 | 0.75 | 0.84 | 1.11 |
 | chi3, chi4 time at 50 ps | 1.03, 0.94 | 1.03, 1.03 | 1.02, 0.99 | 0.93, 0.98 |
 
 **Findings**
 
-- **At the peptide level MDGen and the analog generator cannot be told apart.** Medians of 0.83 against 0.78 and 0.93, the same error, overlapping intervals. MDGen is not the 30 to 50% too fast of the memoryless layers in Exp 20; with one trajectory per peptide a bias of up to about 30% either way is not excluded for either.
-- **MDGen's side chains relax too fast, by about 15% on chi1 and 7 to 10% on chi2**, with 5% too many chi1 transitions. The analog generator is within 5% on both. This is the one difference the data resolve: 347 and 182 units, and both analog replicas agree.
-- **MDGen has too few backbone flips** (13% fewer at 50 ps, 25% fewer when counted at a 500 ps lag); the analog generator is within 3% at 50 ps and has about 10% too many at 500 ps. Flips have no reference time here.
-- **Psi is not resolved** for either: 26 units, and the two MD halves differ by 11%.
-- The analog generator gets there with nothing trained and 400 of the 3,109 training peptides.
+- **At the peptide level MDGen and the analog generator cannot be told apart with one MDGen run, and both are too fast.** Medians of 0.83 against 0.80 and 0.94, errors of 0.39 against 0.35 and 0.41, overlapping intervals; MDGen reads lower than analog replica 2 on the same peptides (interval -0.30 to -0.05 in the log) and the same as replica 1. A correct model reads 1.06 (0.96 to 1.12 over eight draws): MDGen and analog replica 1 are below every draw and replica 2 is just below the lowest. Both are probably 10 to 25% too fast; too slow is excluded. MDGen is not the 30 to 50% too fast of the memoryless layers in Exp 20.
+- **MDGen's chi1 relaxes about 15% too fast. This is the firmest result here.** 0.86 at 50 ps (bootstrap over peptides 0.82 to 0.87) and 0.84 at 500 ps (0.81 to 0.87), where a correct model reads 1.00 with a spread of 0.02; chi1 transitions 0.95 (0.94 to 0.97). The audit found it at lags of 100 and 200 ps, at MDGen's own 10 ps frames (0.85 to 0.90), with core-set states, in both halves and for every residue type. The analog generator is at 1.02 to 1.04 at 50 ps and 0.94 to 0.95 at 500 ps (0.88 to 1.01), against a correct-model 0.99 (spread 0.01 to 0.03): within the noise at 50 ps, borderline at 500 ps.
+- **Chi2: MDGen is 7% too fast at 50 ps** (0.93, 0.88 to 0.96; a correct model 1.00 with a spread of 0.02; 182 units) against 1.02 to 1.03 for the analog generator. At 500 ps (57 units) MDGen's 0.90 has an interval of 0.82 to 1.05 and is not resolved.
+- **Backbone flips: MDGen's deficit is resolved only at a 500 ps lag.** At 50 ps MD has 1.15 times MDGen's flips, with an interval over peptides of 0.95 to 1.40 and a correct-model spread of 0.07; read every 10 ps the ratio is 0.95, and half of the deficit is in the first 10 ns window. Counted at a 500 ps lag it is 1.34 (1.09 to 1.67) and stands. The analog generator is at 0.97 to 0.99 and 0.89 to 0.92; neither is resolved. Flips have no reference time here.
+- **Psi: MDGen has 19% too few transitions** (1.23, against a correct-model spread of 0.10: a little over two spreads), the analog generator 13 to 14% (one and a half spreads, not resolved). Psi relaxation times are not resolved for either: 26 units at 50 ps and 21 at 500 ps, a correct-model spread of 0.08 to 0.10, and the two point in opposite directions at 50 ps (MDGen 0.83, analog 1.22 to 1.29).
+- **State populations: MDGen is slightly closer** to MD than the analog generator on phi and chi1 (total-variation distance lower by 0.016 and 0.012, intervals exclude 0; audit). "Closer per torsion" holds for the kinetics, not for the populations.
+- **The comparison is not symmetric.** MDGen was trained on 3,109 peptides at 10 ps, generates all heavy atoms and whole 10 ns windows jointly, and is used as published. The analog generator uses 400 of those peptides with nothing trained, is read at its own 50 ps step through states fitted on its own library peptides, copies real MD frames (so every frame is valid by construction), draws every residue independently, yields torsions only, and had its neighbour count chosen in a rehearsal.
 
 **Caveats**
 
-- One MDGen trajectory per peptide and one run; MDGen-against-MDGen spread was not measured (the analog replicas differ by 0.15 in the peptide ratio).
+- One MDGen trajectory per peptide and one run; MDGen-against-MDGen spread was not measured (the analog replicas differ by 0.14 in the peptide ratio). A second run is in progress.
+- The correct-model draws use an analog trajectory as the reference, not MD: a stand-in for the noise of the read-out, since no second 100 ns of MD exists for these peptides. The per-torsion correct-model spreads quoted above are from the same eight draws.
+- Consecutive 10 ns windows of MDGen share a frame (each starts by regenerating the last frame of the one before), so 9 of the 10,000 frames are near-duplicates; removing them moves chi1 from 0.86 to 0.85 (audit).
+- The per-torsion numbers here are not comparable with those of Exp 23 and 25: this tool takes both MD halves as the reference and selects units on them, the rollout code takes the second half.
 - Torsions only. MDGen generates all heavy atoms and is scored here on its torsions alone; the analog generator produces nothing else, draws each residue independently, and was not tested beyond tetrapeptides.
 - These test peptides were used earlier in the project to design the layers (not the analog generator, and not MDGen). The states of the per-torsion read-out come from the 400 training peptides.
 - Read every 50 ps; MDGen's frames are 10 ps apart and anything faster than 50 ps is not looked at.
 - The first 20 finished peptides were scored once as a progress check (`exp24_runs/mdgen_rep0_first20.json`); the numbers above are all 100.
+- **Correction (1 Jan 2027).** The saved analog trajectories stored the angles of the symmetric side chains (Phe, Tyr and Asp chi2, Glu chi3) already doubled, and the scoring tool doubled them again. These torsions have a single state, so no per-torsion row changed; the peptide-level rows of the analog generator did, slightly (0.78 and 0.93 became 0.80 and 0.94, the correct-model row 1.06 became 1.05 on 75 peptides). `exp23_analog.py --save` now stores the half angle, and the numbers above are from the corrected files.
+
+## Exp 25: a trained generator with the analog generator's information
+
+Is it the retrieval that makes the analog generator work, or what it is given? A network was trained on the pairs the analog generator copies from, to model the same conditional distribution: the next six torsions of a residue given its current six, its type and its position in the chain. It is rolled out the same way, every residue on its own, with no layer and no states (`pep4/exp25_trained.py`).
+
+- **Model.** Autoregressive over the six torsions; each torsion is a categorical distribution over 72 bins of 5 degrees and the angle is drawn uniformly inside the bin. One network of three hidden layers of 512 units, about 0.6 million weights, maximum likelihood, 20,000 steps of 4,096 pairs: about five minutes on the laptop.
+- **Data.** 360 of the 400 training peptides (2.9 million pairs); the other 40 give the held-out likelihood and the rehearsal. The analog row uses all 400 on the validation and test peptides, as in Exp 23.
+- **Protocol.** One two-minute smoke test, one rehearsal on the 40 held-out training peptides with the settings above, then the validation and the test peptides with nothing changed. Two training seeds. Neither set is fresh: both had been scored by Exp 23 (the analog row is the same run as there).
+
+**Peptide slowest timescale, rollout / MD** (median over resolved peptides; error = median absolute log ratio)
+
+| Row | Rehearsal (30 peptides) | Validation (78) | Test (67) |
+|---|---|---|---|
+| A correct model, mean of eight draws (lowest to highest) | 1.08 (0.92 to 1.22) | 1.11 (0.98 to 1.17) | 1.09 (1.01 to 1.13) |
+| Same model, the single draw | 1.07 (error 0.24) | 0.98 (0.28) | 1.13 (0.32) |
+| Context prior, memoryless generator | 0.54 (0.67) | 0.63 (0.54) | 0.54 (0.66) |
+| **Trained generator, two seeds** | 0.80, 0.87 (0.43, 0.37) | 0.96, 0.98 (0.30, 0.38) | 0.86, 0.86 (0.36, 0.34) |
+| Analog generator | 0.83 (0.34) | 1.01 (0.39) | 0.92 (0.30) |
+
+**Unit relaxation time at a 500 ps lag, rollout / MD** (median over units)
+
+| | Validation: chi1 (277 units) | chi2 (46) | Test: chi1 (264) | chi2 (49) |
+|---|---|---|---|---|
+| A correct model, mean of eight draws (lowest to highest) | 0.98 (0.94 to 1.00) | 0.99 (0.88 to 1.07) | 0.98 (0.95 to 1.01) | 1.01 (0.91 to 1.08) |
+| Context prior, memoryless generator | 0.86 | 0.69 | 0.92 | 0.76 |
+| Trained generator, two seeds | 0.89, 0.92 | 0.86, 0.85 | 0.94, 0.94 | 0.89, 0.87 |
+| Analog generator | 0.96 | 0.89 | 0.99 | 0.94 |
+
+Transition totals, MD / rollout, for the trained generator: side chains within 2% on both sets; psi 1.00 to 1.03 (validation) and 1.07 to 1.09 (test); backbone flips 1.01 to 1.05 and 0.91 to 0.94. Per-unit deviance is the analog generator's within 15% on every torsion.
+
+**Findings**
+
+- **Retrieval is not what makes the analog generator work.** A small network trained for five minutes on the same pairs reads the same at the peptide level on all three sets (0.80 to 0.87 against 0.83, 0.96 to 0.98 against 1.01, 0.86 against 0.92); differences of this size are not resolved (Exp 23 caveats). Both are too fast: the trained generator reads 0.74 to 0.88 of a correct model across the three sets, the analog generator 0.77 to 0.91. What the two share is the input: the residue's own previous torsions as continuous values, with no discrete state layer in between.
+- **The trained generator is a little faster on the side chains**: 3 to 7% below the analog generator on the chi1 and chi2 unit times at 500 ps on both sets, consistently in both seeds, and below the lowest correct-model draw on chi1 and chi2 of the fresh peptides and on chi2 of the test peptides, where the analog generator is inside the range. A binned, smoothed conditional loses some of what a copied real successor keeps. Two seeds and one model size; not tuned.
+- **So the per-residue baseline does not need a database.** Either form is a candidate for the baseline a trained emulator is compared with: a table of stored pairs, or a network of 0.6 million weights.
+
+**Caveats**
+
+- Not a fresh test: see the protocol. The rehearsal is 30 peptides.
+- Everything an independent-residue generator cannot do still applies (Exp 26), and the model was not tried with other sizes, bin widths or training lengths.
+- The trained generator uses 360 peptides and the analog row 400 on the validation and test sets.
+
+## Exp 26: what the timescale read-outs do not see: distributions and coupling between residues (100 test peptides)
+
+Exp 24 compares timescales only, and the analog generator draws every residue on its own. This experiment measures the two things that comparison leaves out, on the trajectories of Exp 24: MDGen and the two analog replicas, one 100 ns each, against the MD of the 100 test peptides (`pep4/exp26_coupling.py`, results in `pep4/exp26_runs/test.txt`). Everything is read every 50 ps and in 50 ns pieces of 1,000 frames, so every comparison is between equal lengths.
+
+**Torsion distributions.** Jensen-Shannon divergence (nats, 36 bins) between a torsion's histogram in 50 ns of a generated trajectory and in the other 50 ns half of the MD; median over torsions, and in brackets the share of torsions above twice the value the two MD halves give against each other.
+
+| Torsion | n | MD, one half against the other | MDGen | Analog, replica 1 | Analog, replica 2 |
+|---|---|---|---|---|---|
+| phi | 300 | 0.009 | 0.019 (40%) | 0.019 (42%) | 0.020 (40%) |
+| psi | 300 | 0.016 | 0.026 (32%) | 0.031 (37%) | 0.028 (29%) |
+| chi1 | 366 | 0.013 | 0.016 (18%) | 0.016 (20%) | 0.016 (24%) |
+| chi2 | 286 | 0.011 | 0.012 (10%) | 0.013 (15%) | 0.013 (15%) |
+| chi3 | 95 | 0.010 | 0.011 (0%) | 0.010 (3%) | 0.010 (2%) |
+| chi4 | 43 | 0.008 | 0.009 (7%) | 0.009 (9%) | 0.009 (9%) |
+| all | 1,390 | 0.012 | 0.015 (22%) | 0.016 (26%) | 0.016 (25%) |
+
+**Coupling between residues.** Mutual information (nats, 6 bins of 60 degrees per torsion) between two torsions of different residues, minus the value the same two series give after a circular time shift of one of them, which is what two independent series of that length and memory read. 7,222 pairs in 100 peptides.
+
+| Source | Mean per pair | Adjacent residues | Further apart | Share of the MD total (95% over peptides) |
+|---|---|---|---|---|
+| MD, one half against the other | 0.0034 | 0.0051 | 0.0013 | 1.01 (0.82 to 1.26) |
+| MDGen | 0.0022 | 0.0036 | 0.0004 | 0.65 (0.55 to 0.76) |
+| Analog, replica 1 | -0.0001 | -0.0001 | 0.0000 | -0.02 (-0.08 to 0.04) |
+| Analog, replica 2 | 0.0002 | 0.0001 | 0.0002 | 0.05 (-0.01 to 0.11) |
+
+The 361 pairs with the most coupling in the first 50 ns of MD (5% of all pairs; mostly chi1, phi and psi of adjacent residues), read on a second 50 ns: MD 0.018 (0.014 to 0.021), MDGen 0.013 (0.010 to 0.016), the analog generator 0.000 to 0.001. The pairs are picked on one half and read on the other; read on the half they were picked on they give 0.046, which is the selection and not the coupling.
+
+**Findings**
+
+- **Coupling between residues is where MDGen is ahead.** It reproduces about two thirds of the coupling MD has between torsions of different residues (0.65, 0.55 to 0.76); the analog generator has none, by construction. This is the first read-out in the project on which the trained all-atom model clearly beats the stored-pairs generator.
+- **The coupling is small in these peptides.** The mean over pairs is 0.003 nats and the most coupled twentieth of the pairs average 0.02 nats. A generator that ignores it entirely loses little on a tetrapeptide, which is why Exp 23 and 24 could not see the omission. Nothing here says how that changes with chain length.
+- **Torsion distributions are about equally good.** Both are above the floor, most on phi and psi (twice the MD value in 30 to 40% of torsions); MDGen is a little closer on psi. The analog generator's distributions come from the same residue type in other peptides, MDGen's from a trained model; neither has seen the peptide.
+
+**Caveats**
+
+- One run of each generator; binned mutual information at 60 degrees sees coupling between basins and little of the coupling inside one.
+- The correlation over pairs between the coupling in two MD halves is only 0.25 (MDGen against MD: 0.31): single pairs are not resolved at 50 ns, only sums over many pairs are.
+- The states are not used here. Symmetric side chains are read at the doubled angle, as everywhere else.
+- The same 100 test peptides as before; nothing was tuned on this read-out, and it was run once (a first version picked the most coupled pairs on the data it then reported; corrected before anything was written down; a second correction removed a double doubling of the symmetric side-chain angles, see Exp 24).
+
+## Exp 27: the trained generator with its neighbours as context (100 test peptides)
+
+Exp 26 showed what a per-residue generator lacks. Here the network of Exp 25 also sees the residues next to it, in two versions (`pep4/exp25_trained.py --neigh past` and `--neigh chain`):
+
+- **past**: the current torsions and the type of the residue before and the residue after. Residues are still drawn independently given the previous frame.
+- **chain**: the same, and also the new torsions of the residue before, with the residues drawn in order along the chain. This lets two neighbours move together within one 50 ps step.
+
+Same network size, data, training length and rollout as Exp 25; nothing else changed. Rehearsed once on the 40 held-out training peptides, then run once on the test peptides, the only set on which MDGen can be scored. Two training seeds; two 100 ns trajectories of seed 0 were saved and scored with the tools of Exp 24 and 26 (`pep4/exp27_runs/`, `pep4/exp26_runs/test_trained.txt`, `pep4/exp25_runs/test_past.txt`, `test_chain.txt`).
+
+Held-out likelihood (nats per torsion, lower is better): 2.878 to 2.881 without neighbours, 2.860 to 2.863 with past, 2.848 to 2.851 with chain; the gain is on phi and psi.
+
+| Test peptides | A correct model | MDGen | Analog | Trained, no neighbours | Trained, past | Trained, chain |
+|---|---|---|---|---|---|---|
+| Peptide timescale / MD, rollout read-out (8 replicas; two seeds) | 1.09 (1.01 to 1.13) | not available | 0.92 | 0.86, 0.86 | 1.01, 0.98 | 1.00, 0.98 |
+| Peptide timescale / MD, one trajectory (two replicas) | 1.06 (0.96 to 1.12) | 0.83 | 0.80, 0.94 | 0.88, 0.79 | 0.91, 1.07 | 0.91, 0.86 |
+| Share of MD's coupling between residues | 1.01 (0.81 to 1.26) | 0.63 (0.54 to 0.74) | -0.02 | 0.00 | 0.50 (0.40 to 0.62) | 0.67 (0.56 to 0.80) |
+| Distribution of phi, Jensen-Shannon divergence | 0.009 | 0.019 | 0.019 | 0.019 | 0.018 | 0.016, 0.015 |
+| Distribution of psi | 0.016 | 0.026 | 0.031 | 0.030 | 0.026 | 0.024, 0.023 |
+| Backbone flips at a 500 ps lag, MD / generated | 1.00 (spread 0.07) | 1.34 | 0.89, 0.92 | 0.87, 0.82 | 0.88, 0.95 | 0.93, 0.97 |
+| psi transitions at a 500 ps lag, MD / generated | 1.00 (spread 0.07) | 1.17 | 0.83, 0.78 | 0.73, 0.77 | 0.82, 0.78 | 0.88, 0.88 |
+| chi1 relaxation time at 50 ps | 1.00 (spread 0.02) | 0.86 | 1.02, 1.04 | 0.99, 1.01 | 0.97, 0.95 | 0.98, 0.93 |
+| chi1 relaxation time at 500 ps | 0.99 (spread 0.01) | 0.84 | 0.95, 0.94 | 0.91, 0.89 | 0.94, 0.89 | 0.91, 0.88 |
+
+Rows three to nine are from single trajectories through the tools used for MDGen; the first row is the rollout read-out of Exp 20 to 25, which MDGen does not have.
+
+**Findings**
+
+- **Neighbour context gives a per-residue network the coupling MDGen has.** The chain version reproduces 0.67 of MD's coupling between torsions of different residues (0.56 to 0.80, the same in both replicas) against 0.63 (0.54 to 0.74) for MDGen and zero without neighbours. Seeing only the neighbours' previous frame gives 0.50.
+- **It also moves the backbone.** Distributions of phi and psi get closer to MD than MDGen's, and the excess of backbone transitions at a 500 ps lag shrinks (flips from 13 to 18% too many to 3 to 7%; psi from about 25% to 12%).
+- **The peptide timescale moves up in the rollout read-out and is not resolved in single trajectories.** With eight replicas both neighbour versions read 0.98 to 1.01 in both seeds, against 0.86 without neighbours, 0.92 for the analog generator and 1.09 (1.01 to 1.13) for a correct model: about 0.9 of a correct model, up from 0.8. Single trajectories of the same networks read 0.86 to 1.07, where MDGen reads 0.83 and a correct model 1.06 (0.96 to 1.12); at that noise no generator here is separated from another. The rehearsal (30 peptides) did not separate them either: 0.84 to 1.00 and 0.87 to 0.92 against 0.80 to 0.87, with a correct model at 1.08 (0.92 to 1.22).
+- **Side chains stay a little fast.** Chi1 at 500 ps reads 0.88 to 0.94 for every trained version, against 0.99 for a correct model, 0.94 to 0.95 for the analog generator and 0.84 for MDGen. Neighbours do not fix this; it is the trained network's own shortfall (Exp 25).
+- **Taken together:** a network of 0.6 million weights with a three-residue window, trained for a few minutes on 360 peptides, is level with or closer to MD than the published MDGen model on every read-out in this table, in torsion space, on tetrapeptides.
+
+**Caveats**
+
+- Torsions only. MDGen produces all heavy atoms, which this does not, and a set of torsions does not guarantee a clash-free structure.
+- Tetrapeptides: a three-residue window covers most of the chain, so this says nothing yet about longer chains, which is where a local model has to be tested.
+- One MDGen run; the test peptides are not a fresh set for this project, and Exp 26 was read on them before Exp 27 was designed. Nothing was tuned on them: one rehearsal, one test run per version.
+- 360 training peptides against MDGen's 3,109; read every 50 ps, the step this network was trained at and MDGen was not.
+- Two training seeds and, for the single-trajectory rows, two replicas of one seed.
 
 ## Caveats
 

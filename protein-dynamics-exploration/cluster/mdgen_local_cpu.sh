@@ -31,7 +31,8 @@ PATCH
   mkdir -p ckpt; [ -s ckpt/forward_sim.ckpt ] || curl -sSL -o ckpt/forward_sim.ckpt https://huggingface.co/bjing-mit/mdgen/resolve/main/forward_sim.ckpt
   echo "setup done in $M"; exit 0
 fi
-W=$2; NW=$3; REP=${REP:-rep0}; cd "$M"; mkdir -p data/4AA_data splits out/$REP logs; i=-1
+# a second, independent run: REP=rep1 SEED0=1000 bash mdgen_local_cpu.sh run W NW
+W=$2; NW=$3; REP=${REP:-rep0}; SEED0=${SEED0:-0}; cd "$M"; mkdir -p data/4AA_data splits out/$REP logs; i=-1
 while read -r n; do
   i=$((i + 1)); [ $((i % NW)) -eq "$W" ] || continue
   [ -s "out/$REP/$n.xtc" ] && continue
@@ -44,7 +45,7 @@ while read -r n; do
   fi
   t0=$(date +%s)
   "$PY" sim_inference.py --sim_ckpt ckpt/forward_sim.ckpt --data_dir data/4AA_data --suffix _i100 --split "splits/one_$n.csv" --pdb_id "$n" \
-      --num_rollouts 10 --num_frames 1000 --xtc --out_dir "out/$REP.tmp_$n" --device cpu --seed "$i" > "logs/$REP.$n.log" 2>&1
+      --num_rollouts 10 --num_frames 1000 --xtc --out_dir "out/$REP.tmp_$n" --device cpu --seed "$((i + SEED0))" > "logs/$REP.$n.log" 2>&1
   mv "out/$REP.tmp_$n/$n.xtc" "out/$REP/$n.xtc"; mv "out/$REP.tmp_$n/$n.pdb" "out/$REP/$n.pdb"; rmdir "out/$REP.tmp_$n"
   echo "$(date '+%d %b %H:%M') worker $W: $i $n done in $(( $(date +%s) - t0 )) s"
 done < "$HERE/mdgen_local_order.txt"

@@ -1,0 +1,31 @@
+100 peptides, 2 x 50 ns each, read every 50 ps
+
+Jensen-Shannon divergence of a torsion's histogram, 50 ns generated against 50 ns of MD; median over torsions (share of torsions above twice the MD value)
+  torsion      n                 MD halves                     MDGen                  analog 1                  analog 2
+  phi        300           0.0091 ( 0.00)            0.0189 ( 0.40)            0.0193 ( 0.42)            0.0198 ( 0.40) 
+  psi        300           0.0162 ( 0.00)            0.0255 ( 0.32)            0.0305 ( 0.37)            0.0284 ( 0.29) 
+  chi1       366           0.0126 ( 0.00)            0.0157 ( 0.18)            0.0160 ( 0.20)            0.0163 ( 0.24) 
+  chi2       286           0.0107 ( 0.00)            0.0121 ( 0.10)            0.0127 ( 0.15)            0.0129 ( 0.15) 
+  chi3        95           0.0097 ( 0.00)            0.0105 ( 0.00)            0.0100 ( 0.03)            0.0103 ( 0.02) 
+  chi4        43           0.0082 ( 0.00)            0.0093 ( 0.07)            0.0092 ( 0.09)            0.0091 ( 0.09) 
+  all       1390           0.0116 ( 0.00)            0.0149 ( 0.22)            0.0158 ( 0.26)            0.0155 ( 0.25) 
+
+coupling between torsions of different residues: 7222 pairs in 100 peptides; mutual information above the time-shifted value, nats
+  source              mean per pair  adjacent res.  further apart   sum per peptide, median  share of MD sum   correlation with MD over pairs
+  MD                         0.0033         0.0051         0.0013                     0.191             1.00                              nan
+  MD first half              0.0034         0.0051         0.0013                     0.174             1.01                             0.25
+  MD second half             0.0034         0.0052         0.0011                     0.181             1.01                              nan
+  MDGen                      0.0022         0.0036         0.0004                     0.122             0.65                             0.31
+  analog 1                  -0.0001        -0.0001        -0.0000                    -0.008            -0.02                             0.04
+  analog 2                   0.0002         0.0001         0.0002                     0.002             0.05                             0.00
+  (the row 'MD first half' is correlated with the second half: what one 50 ns piece of a correct model gives against another)
+
+the 5% of pairs with the most coupling in the first MD half (361 pairs, mean there 0.046 nats), read on a second 50 ns (mean, 95% interval over pairs):
+  MD second half 0.018 (0.014 to 0.021); MDGen 0.013 (0.010 to 0.016); analog 1 0.001 (-0.000 to 0.002); analog 2 -0.000 (-0.001 to 0.001)
+  which pairs these are: chi1-psi adjacent 83, phi-psi adjacent 55, chi1-phi adjacent 47, psi-psi adjacent 36, chi2-psi adjacent 28, chi1-chi1 adjacent 19, chi2-phi adjacent 16, chi1-psi apart 12
+  share of the MD coupling, summed over all pairs: MD first half 1.01 (0.82 to 1.26, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: MDGen 0.65 (0.55 to 0.76, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: analog 1 -0.02 (-0.08 to 0.04, bootstrap over peptides)
+  share of the MD coupling, summed over all pairs: analog 2 0.05 (-0.01 to 0.11, bootstrap over peptides)
+
+wrote exp26_runs/test.json

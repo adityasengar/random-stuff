@@ -45,6 +45,10 @@ if __name__ == "__main__":
     names = [n for n in split(a.split) if os.path.exists(f"{a.ref}/{n}.npz") and os.path.exists(f"{a.gen}/{n}.npz")]
     sr, sg = LAG / a.ref_dt_ps, LAG / a.gen_dt_ps
     assert sr == int(sr) and sg == int(sg), "frame spacings must divide 50 ps"
+    for d, dt, what in ((a.ref, a.ref_dt_ps, "reference"), (a.gen, a.gen_dt_ps, "generated")):     # the spacing is taken from the command line, not from the files
+        stored = float(np.load(f"{d}/{names[0]}.npz")["dt_ps"])
+        if abs(stored - dt) > 1e-6:
+            print(f"note: the {what} files record {stored:g} ps between frames; they are read as {dt:g} ps, as given (MDGen writes 10 ps frames with a 1 ps time stamp)")
     nf = lambda d, s: min(int(np.load(f"{d}/{n}.npz")["n_frames"]) for n in names) // int(s)
     Dr = frames(names, states, int(sr), a.ref, nf(a.ref, sr)); Dg = frames(names, states, int(sg), a.gen, nf(a.gen, sg)); k = Dr["k"]
     assert (Dg["k"] == k).all(), "reference and generated trajectories do not have the same torsions"
@@ -66,6 +70,7 @@ if __name__ == "__main__":
                 d[key + "_ratio"] = float(np.exp(np.median(x))) if len(x) >= 5 else float("nan"); d[key + "_error"] = float(np.median(np.abs(x))) if len(x) >= 5 else float("nan")
             res[t][label] = d
             print(f"{t:8s}{d['units']:6d}{d['with_ref']:10d}   {label:24s}{d['ev50']:19.2f}{d['ev500']:20.2f}{d['t50_ratio']:12.2f}{d['t50_error']:8.2f}{d['t500_ratio']:13.2f}{d['t500_error']:8.2f}")
+    print("in the reference rows the second 50 ns of the reference is scored against the first as if it were generated: transitions are first / second, times second / first")
     # the peptide's slowest timescale, read-out of cluster/kinetics_ratio.py as in Exp 20: states from the first 50 ns of the reference,
     # its second 50 ns scored against the generated trajectory at equal lengths; both on torsion features every 50 ps
     import types, warnings
