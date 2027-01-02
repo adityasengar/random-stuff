@@ -1,0 +1,15 @@
+{
+ "t_ref": 92.0,
+ "n_pairs": 100000,
+ "steps": 80000,
+ "rows": [
+  {
+   "seed": 0,
+   "bootstrapped_gamma0.99": 1.1082582043284508
+  },
+  {
+   "seed": 1,
+   "bootstrapped_gamma0.99": 1.238702350441038
+  }
+ ]
+}

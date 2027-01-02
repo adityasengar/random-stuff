@@ -1,0 +1,136 @@
+400 training peptides, 100 test peptides, lag 50 ps
+  out-of-fold deviance on the training peptides, per torsion (type prior first):
+    class ridge   1e-05: chi1 20691  chi2 10663  chi3 2042  chi4 770  phi 5755  psi 3565
+    class ridge   1e-04: chi1 20164  chi2 10508  chi3 2024  chi4 768  phi 4711  psi 3282
+    class ridge   1e-03: chi1 19096  chi2 9907  chi3 1934  chi4 751  phi 3856  psi 2756
+    class ridge   1e-02: chi1 23947  chi2 10435  chi3 1810  chi4 706  phi 4407  psi 3735
+    class ridge   1e-01: chi1 47350  chi2 19135  chi3 2364  chi4 715  phi 5380  psi 5042
+    full  ridge   1e-05: chi1 30181  chi2 16484  chi3 3437  chi4 1107  phi 8936  psi 4298
+    full  ridge   1e-04: chi1 26323  chi2 14455  chi3 3190  chi4 1051  phi 5593  psi 2843
+    full  ridge   1e-03: chi1 20572  chi2 11143  chi3 2429  chi4 854  phi 4005  psi 2605
+    full  ridge   1e-02: chi1 24723  chi2 10737  chi3 1880  chi4 711  phi 4472  psi 3741
+    full  ridge   1e-01: chi1 48157  chi2 19531  chi3 2406  chi4 723  phi 5403  psi 5037
+    type prior:          chi1 67399  chi2 33858  chi3 4344  chi4 781  phi 5641  psi 5421
+    chosen: chi1 class/1e-03  chi2 class/1e-03  chi3 class/1e-02  chi4 class/1e-02  phi class/1e-03  psi full/1e-03
+
+Training peptides. Events per unit-transition in 100 ns, and the prior strength a (events the prior is worth):
+  torsion  transitions   events: median, share with 0, share under 10   clustering c     a, type prior    a, context prior
+  chi1        8112            18       0.03           0.29           1.41                4.1               38.0
+  chi2        3288            60       0.01           0.16           1.65                7.4               68.3
+  chi3        1422           124       0.00           0.00           1.00               59.4              555.7
+  chi4         558           196       0.00           0.00           1.00              371.1              568.2
+  phi         1777             1       0.22           1.00           1.96                2.6                5.5
+  psi          323             9       0.07           0.51           5.19                1.3                5.4
+
+Held-out peptides: 4040 unit-transitions, 0.000 in cells the training set does not contain (left out)
+
+Calibration of the priors on the held-out peptides, full 100 ns: observed events / predicted events
+  chi1  total: type 0.98, context 0.99;  by predicted count (context prior), observed/predicted in quartiles:1.04 (pred 4.2)  1.01 (pred 13.4)  1.01 (pred 31.2)  0.98 (pred 95.2)
+        prior strength a re-estimated on the held-out peptides: type 4.4, context 67.9
+  chi2  total: type 1.03, context 1.01;  by predicted count (context prior), observed/predicted in quartiles:1.16 (pred 7.7)  1.03 (pred 37.9)  1.01 (pred 80.8)  0.99 (pred 180.2)
+        prior strength a re-estimated on the held-out peptides: type 5.6, context 22.4
+  chi3  total: type 1.00, context 1.00;  by predicted count (context prior), observed/predicted in quartiles:0.98 (pred 28.0)  1.02 (pred 95.8)  0.99 (pred 128.3)  1.00 (pred 189.6)
+        prior strength a re-estimated on the held-out peptides: type 57.4, context 430.0
+  chi4  total: type 0.98, context 0.99;  by predicted count (context prior), observed/predicted in quartiles:1.03 (pred 41.7)  1.08 (pred 134.5)  1.01 (pred 203.0)  0.91 (pred 225.9)
+        prior strength a re-estimated on the held-out peptides: type 76.3, context 91.0
+  phi   total: type 1.01, context 0.87;  by predicted count (context prior), observed/predicted in quartiles:2.43 (pred 0.5)  1.02 (pred 1.1)  0.98 (pred 1.7)  0.61 (pred 4.3)
+        prior strength a re-estimated on the held-out peptides: type 2.9, context 6.0
+  psi   total: type 1.10, context 0.97;  by predicted count (context prior), observed/predicted in quartiles:0.67 (pred 2.9)  1.34 (pred 9.0)  1.12 (pred 19.3)  0.85 (pred 45.1)
+        prior strength a re-estimated on the held-out peptides: type 1.0, context 1.9
+
+Mean Poisson deviance of the second-half counts per unit-transition (lower is better). Estimators see the first T ns only.
+Transitions whose start state was visited in the first T ns and in the second half; 'cov' = share of second-half events they hold.
+  chi1:   T (ns)    n   cov           counts      prior:type   prior:context     shrunk:type  shrunk:context
+           0.5  1142  0.69           101.67            4.95            1.57            4.89            1.58
+           1.0  1350  0.80            65.60            4.93            1.57            4.75            1.58
+           2.0  1602  0.90            37.68            4.80            1.58            4.29            1.58
+           5.0  1872  0.97            18.10            4.76            1.60            3.73            1.59
+          10.0  1994  0.99             9.28            4.68            1.58            3.24            1.58
+          20.0  2054  1.00             5.24            4.65            1.58            2.69            1.56
+          50.0  2070  1.00             2.40            4.62            1.58            1.98            1.49
+  chi2:   T (ns)    n   cov           counts      prior:type   prior:context     shrunk:type  shrunk:context
+           0.5   548  0.79            93.74            7.61            3.92            7.38            3.91
+           1.0   672  0.92            63.67            7.22            3.45            6.77            3.44
+           2.0   731  0.96            32.58            7.01            3.30            6.13            3.27
+           5.0   795  0.99            17.23            6.66            3.15            4.96            3.08
+          10.0   814  1.00             9.68            6.55            3.10            4.13            2.97
+          20.0   827  1.00             5.77            6.49            3.08            3.39            2.87
+          50.0   833  1.00             2.95            6.44            3.07            2.50            2.65
+  chi3:   T (ns)    n   cov           counts      prior:type   prior:context     shrunk:type  shrunk:context
+           0.5   274  0.87            83.03            2.15            1.19            2.11            1.19
+           1.0   304  0.93            48.31            2.05            1.16            2.00            1.16
+           2.0   334  0.98            28.67            2.01            1.18            1.94            1.18
+           5.0   342  1.00            10.06            2.00            1.18            1.78            1.17
+          10.0   342  1.00             5.38            2.00            1.18            1.65            1.17
+          20.0   342  1.00             3.39            2.00            1.18            1.56            1.17
+          50.0   342  1.00             2.32            2.00            1.18            1.48            1.16
+  chi4:   T (ns)    n   cov           counts      prior:type   prior:context     shrunk:type  shrunk:context
+           0.5   100  0.86            67.95            1.89            1.78            1.89            1.78
+           1.0   114  0.96            38.41            2.11            1.94            2.11            1.94
+           2.0   120  1.00            21.96            2.09            1.92            2.07            1.91
+           5.0   120  1.00            11.62            2.09            1.92            2.05            1.89
+          10.0   120  1.00             4.62            2.09            1.92            1.98            1.84
+          20.0   120  1.00             2.51            2.09            1.92            1.80            1.72
+          50.0   120  1.00             1.86            2.09            1.92            1.68            1.67
+  phi:   T (ns)    n   cov           counts      prior:type   prior:context     shrunk:type  shrunk:context
+           0.5   278  0.52           109.80            1.29            1.21            1.29            1.21
+           1.0   280  0.53            50.01            1.31            1.21            1.30            1.21
+           2.0   282  0.54            25.09            1.31            1.21            1.30            1.21
+           5.0   291  0.58             8.77            1.39            1.28            1.36            1.26
+          10.0   302  0.62             5.15            1.44            1.29            1.39            1.28
+          20.0   317  0.68             3.20            1.63            1.46            1.55            1.44
+          50.0   347  0.81             2.35            1.80            1.51            1.61            1.44
+  psi:   T (ns)    n   cov           counts      prior:type   prior:context     shrunk:type  shrunk:context
+           0.5    61  0.64           111.57           18.86           11.69           18.64           11.66
+           1.0    66  0.70            57.18           18.15           11.50           17.79           11.43
+           2.0    68  0.76            43.84           17.96           11.44           17.33           11.34
+           5.0    78  0.90            29.29           16.99           10.62           15.43           10.36
+          10.0    84  0.94            23.39           16.04           10.17           15.32           10.12
+          20.0    90  0.96            15.86           15.35            9.73           12.40            9.05
+          50.0    96  0.99             8.67           15.27           10.41            9.24            8.14
+
+Slowest relaxation time of a unit: median |log(estimate / second-half value)| over units whose second half has every state
+visited and at least 20 transitions. 'defined' = share of those units for which per-peptide counts give a value at all.
+  chi1: 338 of 347 units have a reference;  T (ns)  defined           counts      prior:type   prior:context     shrunk:type  shrunk:context
+                                                  0.5    0.26             2.07            0.35            0.17            0.35            0.17
+                                                  1.0    0.59             1.48            0.35            0.17            0.35            0.17
+                                                  2.0    0.86             1.01            0.33            0.17            0.31            0.18
+                                                  5.0    0.97             0.62            0.33            0.17            0.29            0.18
+                                                 10.0    1.00             0.41            0.33            0.18            0.26            0.18
+                                                 20.0    1.00             0.28            0.33            0.18            0.23            0.18
+                                                 50.0    1.00             0.21            0.33            0.18            0.19            0.18
+  chi2: 175 of 184 units have a reference;  T (ns)  defined           counts      prior:type   prior:context     shrunk:type  shrunk:context
+                                                  0.5    0.25             1.31            0.21            0.14            0.22            0.14
+                                                  1.0    0.53             1.05            0.21            0.17            0.22            0.17
+                                                  2.0    0.76             0.67            0.24            0.15            0.24            0.15
+                                                  5.0    0.91             0.48            0.22            0.14            0.18            0.13
+                                                 10.0    0.97             0.34            0.23            0.15            0.18            0.15
+                                                 20.0    0.99             0.21            0.23            0.15            0.16            0.14
+                                                 50.0    1.00             0.19            0.23            0.15            0.16            0.14
+  chi3: 57 of 57 units have a reference;  T (ns)  defined           counts      prior:type   prior:context     shrunk:type  shrunk:context
+                                                  0.5    0.25             1.08            0.12            0.13            0.12            0.13
+                                                  1.0    0.47             0.71            0.11            0.10            0.11            0.11
+                                                  2.0    0.75             0.45            0.12            0.10            0.11            0.10
+                                                  5.0    0.98             0.32            0.11            0.10            0.12            0.10
+                                                 10.0    1.00             0.21            0.11            0.10            0.10            0.10
+                                                 20.0    1.00             0.16            0.11            0.10            0.10            0.10
+                                                 50.0    1.00             0.14            0.11            0.10            0.10            0.10
+  chi4: 20 of 20 units have a reference;  T (ns)  defined           counts      prior:type   prior:context     shrunk:type  shrunk:context
+                                                  0.5    0.05              nan             nan             nan             nan             nan
+                                                  1.0    0.45             0.57            0.14            0.09            0.13            0.09
+                                                  2.0    0.55             0.39            0.09            0.09            0.10            0.09
+                                                  5.0    0.95             0.29            0.10            0.09            0.11            0.09
+                                                 10.0    1.00             0.25            0.10            0.11            0.11            0.10
+                                                 20.0    1.00             0.20            0.10            0.11            0.10            0.11
+                                                 50.0    1.00             0.13            0.10            0.11            0.10            0.10
+  phi: 0 of 275 units have a reference;  T (ns)  defined           counts      prior:type   prior:context     shrunk:type  shrunk:context
+  psi: 14 of 55 units have a reference;  T (ns)  defined           counts      prior:type   prior:context     shrunk:type  shrunk:context
+                                                  0.5    0.14              nan             nan             nan             nan             nan
+                                                  1.0    0.36             1.51            0.46            0.53            0.45            0.47
+                                                  2.0    0.50             0.89            0.46            0.53            0.34            0.46
+                                                  5.0    0.79             0.68            0.48            0.53            0.35            0.43
+                                                 10.0    0.93             0.39            0.46            0.42            0.49            0.38
+                                                 20.0    0.93             0.45            0.46            0.42            0.46            0.39
+                                                 50.0    1.00             0.24            0.47            0.48            0.24            0.32
+
+wrote exp18_runs/test.json

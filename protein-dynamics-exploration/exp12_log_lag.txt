@@ -1,0 +1,6 @@
+{"pot": "three", "n": 50, "seed": 1, "lag_conditioned_rollout_read_lag100": [1.833473328723547]}
+{"pot": "three", "n": 50, "seed": 0, "lag_conditioned_rollout_read_lag100": [1.1566143519518826]}
+{"pot": "three", "n": 10, "seed": 0, "lag_conditioned_rollout_read_lag100": [1.138091111746163]}
+{"pot": "three", "n": 10, "seed": 1, "lag_conditioned_rollout_read_lag100": [1.069305884536462]}
+{"pot": "three", "n": 10, "seed": 0, "lag_conditioned_rollout_read_lag100": [1.0684402919200975]}
+{"pot": "three", "n": 10, "seed": 2, "lag_conditioned_rollout_read_lag100": [1.0909485923691487]}

@@ -1,0 +1,19 @@
+{
+ "pot": "three",
+ "n": 10,
+ "seed": 0,
+ "bursts": 20000,
+ "n_cores": 3,
+ "share_frames_in_cores": 0.56165,
+ "jump_model_discard": [
+  2.3167283363303453
+ ],
+ "events_discard": 92.0,
+ "jump_model_basin": [
+  1.3128769851102309
+ ],
+ "events_basin": 167.0,
+ "classical_grid_lag_n": [
+  1.0268928159324984
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "pot": "three",
+ "n": 10,
+ "seed": 0,
+ "base_steps": 100000,
+ "trans": 200000,
+ "t_ref": [
+  92.0
+ ],
+ "lag_uniform": true,
+ "lag_conditioned_rollout_read_lag100": [
+  0.9555801440935917
+ ]
+}

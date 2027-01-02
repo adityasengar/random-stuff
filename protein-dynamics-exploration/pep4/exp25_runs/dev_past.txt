@@ -1,0 +1,112 @@
+40 held-out training peptides, 16 replicas of 100 ns each, 2 classifier seeds
+factor on the 50 ps rates for the long-lag target, median (quartiles) over units: phi 0.87 (0.69-1.12); psi 0.57 (0.48-0.66); chi1 0.87 (0.79-0.98); chi2 0.71 (0.58-1.00); chi3 1.00 (1.00-1.00); chi4 1.00 (1.00-1.00)
+  context prior | pooled | seed 0: done at 38 s; unseen state combinations in 0.10% of residue draws
+state table agrees with the stored MD states on 100.000% of frames
+  training seed 0 on 2878560 pairs (mps)
+    step 1000: held-out negative log-likelihood per torsion 2.9062   by torsion 2.912 2.854 2.648 3.018 3.584 3.535
+    step 2000: held-out negative log-likelihood per torsion 2.8822   by torsion 2.902 2.834 2.625 2.981 3.531 3.518
+    step 3000: held-out negative log-likelihood per torsion 2.8720   by torsion 2.896 2.825 2.617 2.968 3.503 3.506
+    step 4000: held-out negative log-likelihood per torsion 2.8679   by torsion 2.893 2.822 2.613 2.964 3.492 3.499
+    step 5000: held-out negative log-likelihood per torsion 2.8654   by torsion 2.891 2.820 2.612 2.960 3.485 3.497
+    step 6000: held-out negative log-likelihood per torsion 2.8634   by torsion 2.892 2.819 2.610 2.956 3.481 3.491
+    step 7000: held-out negative log-likelihood per torsion 2.8623   by torsion 2.892 2.817 2.609 2.955 3.478 3.488
+    step 8000: held-out negative log-likelihood per torsion 2.8615   by torsion 2.888 2.816 2.609 2.954 3.481 3.489
+    step 9000: held-out negative log-likelihood per torsion 2.8615   by torsion 2.889 2.816 2.609 2.955 3.477 3.488
+    step 10000: held-out negative log-likelihood per torsion 2.8610   by torsion 2.889 2.816 2.608 2.954 3.476 3.487
+    step 11000: held-out negative log-likelihood per torsion 2.8612   by torsion 2.888 2.817 2.609 2.955 3.477 3.487
+    step 12000: held-out negative log-likelihood per torsion 2.8609   by torsion 2.889 2.816 2.608 2.954 3.476 3.486
+    step 13000: held-out negative log-likelihood per torsion 2.8610   by torsion 2.888 2.816 2.608 2.954 3.476 3.485
+    step 14000: held-out negative log-likelihood per torsion 2.8607   by torsion 2.889 2.816 2.608 2.954 3.475 3.488
+    step 15000: held-out negative log-likelihood per torsion 2.8606   by torsion 2.888 2.816 2.608 2.954 3.476 3.486
+    step 16000: held-out negative log-likelihood per torsion 2.8604   by torsion 2.889 2.815 2.608 2.953 3.475 3.485
+    step 17000: held-out negative log-likelihood per torsion 2.8604   by torsion 2.888 2.816 2.608 2.953 3.476 3.486
+    step 18000: held-out negative log-likelihood per torsion 2.8604   by torsion 2.888 2.816 2.608 2.953 3.476 3.485
+    step 19000: held-out negative log-likelihood per torsion 2.8602   by torsion 2.888 2.815 2.607 2.953 3.475 3.485
+    step 20000: held-out negative log-likelihood per torsion 2.8602   by torsion 2.888 2.815 2.608 2.953 3.475 3.485
+  no layer | trained generator, neighbours: past | seed 0: done at 753 s
+  training seed 1 on 2878560 pairs (mps)
+    step 1000: held-out negative log-likelihood per torsion 2.9101   by torsion 2.918 2.854 2.654 3.021 3.587 3.530
+    step 2000: held-out negative log-likelihood per torsion 2.8844   by torsion 2.901 2.835 2.629 2.986 3.529 3.508
+    step 3000: held-out negative log-likelihood per torsion 2.8748   by torsion 2.896 2.827 2.621 2.972 3.507 3.501
+    step 4000: held-out negative log-likelihood per torsion 2.8711   by torsion 2.896 2.824 2.616 2.968 3.496 3.490
+    step 5000: held-out negative log-likelihood per torsion 2.8677   by torsion 2.892 2.822 2.615 2.962 3.491 3.485
+    step 6000: held-out negative log-likelihood per torsion 2.8666   by torsion 2.891 2.822 2.613 2.963 3.484 3.480
+    step 7000: held-out negative log-likelihood per torsion 2.8656   by torsion 2.891 2.819 2.613 2.961 3.484 3.477
+    step 8000: held-out negative log-likelihood per torsion 2.8643   by torsion 2.890 2.818 2.613 2.958 3.483 3.474
+    step 9000: held-out negative log-likelihood per torsion 2.8640   by torsion 2.889 2.818 2.612 2.959 3.482 3.473
+    step 10000: held-out negative log-likelihood per torsion 2.8646   by torsion 2.890 2.820 2.613 2.959 3.480 3.474
+    step 11000: held-out negative log-likelihood per torsion 2.8642   by torsion 2.890 2.819 2.612 2.958 3.480 3.476
+    step 12000: held-out negative log-likelihood per torsion 2.8645   by torsion 2.890 2.819 2.613 2.960 3.480 3.476
+    step 13000: held-out negative log-likelihood per torsion 2.8639   by torsion 2.889 2.818 2.612 2.958 3.481 3.475
+    step 14000: held-out negative log-likelihood per torsion 2.8639   by torsion 2.890 2.818 2.612 2.958 3.480 3.474
+    step 15000: held-out negative log-likelihood per torsion 2.8638   by torsion 2.889 2.818 2.612 2.958 3.479 3.475
+    step 16000: held-out negative log-likelihood per torsion 2.8633   by torsion 2.889 2.818 2.611 2.957 3.479 3.474
+    step 17000: held-out negative log-likelihood per torsion 2.8632   by torsion 2.889 2.818 2.612 2.957 3.478 3.473
+    step 18000: held-out negative log-likelihood per torsion 2.8631   by torsion 2.889 2.818 2.611 2.957 3.479 3.474
+    step 19000: held-out negative log-likelihood per torsion 2.8630   by torsion 2.889 2.818 2.611 2.957 3.479 3.474
+    step 20000: held-out negative log-likelihood per torsion 2.8630   by torsion 2.889 2.818 2.611 2.957 3.479 3.473
+  no layer | trained generator, neighbours: past | seed 1: done at 1463 s
+
+phi  (106 units, 262 transitions in MD; 500 ps columns on 0 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                 1.32                1.26                 nan                 nan                 nan                 nan                 nan
+  same model                                                     0.954               0.922                1.11                 nan                 nan                 nan                 nan
+  context prior | pooled | seed 0                                 0.83               0.671                1.51                 nan                 nan                 nan                 nan
+  no layer | trained generator, neighbours: past | seed 0               0.927               0.817                1.33                 nan                 nan                 nan                 nan
+  no layer | trained generator, neighbours: past | seed 1                0.94               0.823                1.29                 nan                 nan                 nan                 nan
+  no layer | free analog k=10                                    0.875               0.771                1.55                 nan                 nan                 nan                 nan
+
+psi  (17 units, 582 transitions in MD; 500 ps columns on 6 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                0.836               0.878                 nan                 1.2               0.229               0.808               0.291
+  same model                                                     0.996               0.903               0.643                1.17               0.237               0.867               0.144
+  context prior | pooled | seed 0                                 1.13               0.619                6.03                 1.2               0.195               0.527               0.641
+  no layer | trained generator, neighbours: past | seed 0               0.988               0.787                4.58                1.18               0.164                0.74               0.302
+  no layer | trained generator, neighbours: past | seed 1               0.996               0.801                1.92                1.02               0.124               0.675               0.394
+  no layer | free analog k=10                                     1.03               0.769                8.35                1.27               0.356               0.864               0.237
+
+chi1  (138 units, 28810 transitions in MD; 500 ps columns on 107 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                 1.03                1.02                 nan                1.02               0.224                1.03                0.28
+  same model                                                         1               0.994               0.829                   1               0.152                0.97               0.214
+  context prior | pooled | seed 0                                    1               0.931                1.95                1.07               0.189               0.942               0.238
+  no layer | trained generator, neighbours: past | seed 0               0.983               0.974                1.77               0.998               0.187               0.936               0.271
+  no layer | trained generator, neighbours: past | seed 1               0.986               0.969                1.84                0.97               0.183               0.947               0.223
+  no layer | free analog k=10                                     1.03               0.978                 2.2                1.05               0.214               0.987               0.251
+
+chi2  (72 units, 25427 transitions in MD; 500 ps columns on 23 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                 1.01               0.997                 nan                1.09               0.238                1.12               0.411
+  same model                                                     0.997               0.993               0.816                1.03               0.102                1.02               0.263
+  context prior | pooled | seed 0                                 1.02               0.908                3.46                1.07               0.223               0.709               0.394
+  no layer | trained generator, neighbours: past | seed 0                   1               0.971                 4.8                1.04               0.181               0.866               0.258
+  no layer | trained generator, neighbours: past | seed 1               0.995               0.963                4.44                1.03               0.154               0.898               0.261
+  no layer | free analog k=10                                     1.03               0.971                2.88                 1.1               0.225                 1.1               0.218
+
+chi3  (21 units, 16762 transitions in MD; 500 ps columns on 0 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                    1                1.02                 nan               0.939              0.0878                 nan                 nan
+  same model                                                     0.995               0.997               0.766               0.966              0.0818                 nan                 nan
+  context prior | pooled | seed 0                                 1.01               0.983                1.19                1.01              0.0551                 nan                 nan
+  no layer | trained generator, neighbours: past | seed 0                   1               0.994                1.62               0.988              0.0574                 nan                 nan
+  no layer | trained generator, neighbours: past | seed 1                   1               0.988                1.62                   1              0.0532                 nan                 nan
+  no layer | free analog k=10                                     1.02               0.991                1.35                1.06              0.0674                 nan                 nan
+
+chi4  (7 units, 6297 transitions in MD; 500 ps columns on 0 units)
+  layer | generator                                  events MD/rollout    same, 500 ps lag            deviance   time ratio, 50 ps   time error, 50 ps  time ratio, 500 ps  time error, 500 ps
+  MD, first 50 ns                                                 1.01               0.994                 nan                1.06                0.15                 nan                 nan
+  same model                                                      1.02                1.01               0.582                1.02               0.137                 nan                 nan
+  context prior | pooled | seed 0                                 1.01               0.992                 1.5               0.941               0.176                 nan                 nan
+  no layer | trained generator, neighbours: past | seed 0                1.01                   1                1.29               0.946              0.0628                 nan                 nan
+  no layer | trained generator, neighbours: past | seed 1               0.994               0.982                1.32               0.982              0.0888                 nan                 nan
+  no layer | free analog k=10                                     1.01               0.981                 1.5                1.02               0.115                 nan                 nan
+
+peptide slowest timescale, rollout / MD (second 50 ns), peptides with a resolved timescale
+  layer | generator                                           peptides        median ratio        median error      lower quartile      upper quartile
+  same model                                                        27                1.07               0.236               0.762                1.18
+  context prior | pooled | seed 0                                   30               0.542               0.667               0.376               0.753
+  no layer | trained generator, neighbours: past | seed 0                  30               0.841                0.23               0.678                 1.1
+  no layer | trained generator, neighbours: past | seed 1                  30               0.995               0.275               0.663                1.28
+  no layer | free analog k=10                                       30               0.831               0.342               0.546                1.26
+
+wrote exp25_runs/dev_past.json in 1535 s

@@ -1,0 +1,8 @@
+{
+ "pot": "three",
+ "n": 10,
+ "seed": 0,
+ "lag_conditioned_rollout_read_lag100": [
+  1.0684402919200975
+ ]
+}

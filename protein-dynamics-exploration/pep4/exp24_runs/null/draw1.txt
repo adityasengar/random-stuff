@@ -1,0 +1,20 @@
+100 peptides; reference 100 ns, generated 100 ns, both read every 50 ps
+
+torsion  units with ref.   source                    transitions 50 ps  transitions 500 ps  time 50 ps   error  time 500 ps   error
+phi        275         0   generated                              0.98                0.97         nan     nan          nan     nan
+phi        275         0   reference, 2nd 50 ns / 1st               0.96                0.87         nan     nan          nan     nan
+psi         55        35   generated                              0.94                0.96        0.89    0.27         0.87    0.30
+psi         55        34   reference, 2nd 50 ns / 1st               0.85                0.88        1.05    0.26         0.96    0.28
+chi1       347       347   generated                              0.99                0.99        0.99    0.15         0.99    0.21
+chi1       347       344   reference, 2nd 50 ns / 1st               1.00                1.00        1.03    0.18         0.97    0.27
+chi2       184       182   generated                              0.99                0.99        0.97    0.11         0.96    0.16
+chi2       184       182   reference, 2nd 50 ns / 1st               1.01                1.02        1.00    0.16         1.11    0.32
+chi3        57        57   generated                              1.01                1.01        1.01    0.07          nan     nan
+chi3        57        57   reference, 2nd 50 ns / 1st               1.00                1.01        0.97    0.10          nan     nan
+chi4        20        20   generated                              1.01                1.01        1.06    0.10          nan     nan
+chi4        20        20   reference, 2nd 50 ns / 1st               1.00                1.01        0.90    0.18          nan     nan
+in the reference rows the second 50 ns of the reference is scored against the first as if it were generated: transitions are first / second, times second / first
+
+peptide slowest timescale, generated / reference (second 50 ns): 75 of 100 peptides resolved; median ratio 1.03, median absolute log error 0.24, quartiles 0.79 to 1.28
+
+wrote exp24_runs/null/draw1.json

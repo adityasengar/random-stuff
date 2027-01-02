@@ -1,0 +1,1045 @@
+{
+ "tag": "test",
+ "n_train": 400,
+ "n_test": 100,
+ "lag_ps": 50,
+ "config": {
+  "chi1": [
+   "class",
+   0.001
+  ],
+  "chi2": [
+   "class",
+   0.001
+  ],
+  "chi3": [
+   "class",
+   0.01
+  ],
+  "chi4": [
+   "class",
+   0.01
+  ],
+  "phi": [
+   "class",
+   0.001
+  ],
+  "psi": [
+   "full",
+   0.001
+  ]
+ },
+ "train": {
+  "chi1": {
+   "n": 8112,
+   "median_events": 18.0,
+   "share_zero": 0.032914201183431954,
+   "clustering": 1.4110843358219307,
+   "a_type": 4.117808814568143,
+   "a_context": 38.02760198636303
+  },
+  "chi2": {
+   "n": 3288,
+   "median_events": 59.5,
+   "share_zero": 0.012773722627737226,
+   "clustering": 1.650649139394021,
+   "a_type": 7.422193339948004,
+   "a_context": 68.25486273642302
+  },
+  "chi3": {
+   "n": 1422,
+   "median_events": 124.0,
+   "share_zero": 0.0,
+   "clustering": 1.0,
+   "a_type": 59.35899748275207,
+   "a_context": 555.7282750280893
+  },
+  "chi4": {
+   "n": 558,
+   "median_events": 196.0,
+   "share_zero": 0.0,
+   "clustering": 1.0,
+   "a_type": 371.0803206470697,
+   "a_context": 568.1754078114385
+  },
+  "phi": {
+   "n": 1777,
+   "median_events": 1.0,
+   "share_zero": 0.21947101857062465,
+   "clustering": 1.9641633754310557,
+   "a_type": 2.6202667691724626,
+   "a_context": 5.481314357846872
+  },
+  "psi": {
+   "n": 323,
+   "median_events": 9.0,
+   "share_zero": 0.06811145510835913,
+   "clustering": 5.1907856297267045,
+   "a_type": 1.302307421485518,
+   "a_context": 5.403582201582526
+  }
+ },
+ "test": {
+  "chi1": {
+   "calibration_type": 0.9836593767486365,
+   "calibration_context": 0.989852232355845,
+   "a_type_on_test": 4.429259554494832,
+   "a_context_on_test": 67.88823945942883,
+   "deviance": {
+    "0.5": {
+     "n": 1142,
+     "coverage": 0.69230351862402,
+     "counts": 101.66701513950609,
+     "prior:type": 4.9511290619566575,
+     "prior:context": 1.5729542769966909,
+     "shrunk:type": 4.894010930737567,
+     "shrunk:context": 1.5826488215625065
+    },
+    "1": {
+     "n": 1350,
+     "coverage": 0.7980521418301185,
+     "counts": 65.59824427455487,
+     "prior:type": 4.933710578173631,
+     "prior:context": 1.574421426467833,
+     "shrunk:type": 4.752045085252065,
+     "shrunk:context": 1.5805350620125846
+    },
+    "2": {
+     "n": 1602,
+     "coverage": 0.903773636092347,
+     "counts": 37.68286027393659,
+     "prior:type": 4.796559468185576,
+     "prior:context": 1.5819831310684023,
+     "shrunk:type": 4.286649961076445,
+     "shrunk:context": 1.5804475772237496
+    },
+    "5": {
+     "n": 1872,
+     "coverage": 0.9693171644827867,
+     "counts": 18.096386891933737,
+     "prior:type": 4.759166303365261,
+     "prior:context": 1.5958181215188296,
+     "shrunk:type": 3.7314742861567782,
+     "shrunk:context": 1.5941076086517805
+    },
+    "10": {
+     "n": 1994,
+     "coverage": 0.9915086405686226,
+     "counts": 9.275173114289084,
+     "prior:type": 4.677820063501365,
+     "prior:context": 1.5833431401797269,
+     "shrunk:type": 3.2386254858746986,
+     "shrunk:context": 1.5767941435317014
+    },
+    "20": {
+     "n": 2054,
+     "coverage": 0.9984807791432679,
+     "counts": 5.235146822017824,
+     "prior:type": 4.650613121643479,
+     "prior:context": 1.5840477572405505,
+     "shrunk:type": 2.687856906547082,
+     "shrunk:context": 1.5583861778949046
+    },
+    "50": {
+     "n": 2070,
+     "coverage": 0.9996744526735574,
+     "counts": 2.3952357401280553,
+     "prior:type": 4.6229069377929575,
+     "prior:context": 1.5802769522920175,
+     "shrunk:type": 1.9767775278198771,
+     "shrunk:context": 1.4890800338181127
+    }
+   },
+   "time_error": {
+    "0.5": {
+     "n_ref": 338,
+     "defined": 0.26331360946745563,
+     "counts": 2.073496618049363,
+     "prior:type": 0.3533005303489459,
+     "prior:context": 0.17081137072815142,
+     "shrunk:type": 0.35023999235054915,
+     "shrunk:context": 0.16646772516452404,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.3235223890118869,
+      "shrunk:context": 0.17488502111354542
+     }
+    },
+    "1": {
+     "n_ref": 338,
+     "defined": 0.591715976331361,
+     "counts": 1.4821055207206224,
+     "prior:type": 0.35291937564475573,
+     "prior:context": 0.1704772415092586,
+     "shrunk:type": 0.34689802452172724,
+     "shrunk:context": 0.17024805487979233,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.31843551213743104,
+      "shrunk:context": 0.1754058145590367
+     }
+    },
+    "2": {
+     "n_ref": 338,
+     "defined": 0.863905325443787,
+     "counts": 1.0062623030979823,
+     "prior:type": 0.330409715559429,
+     "prior:context": 0.1732956104596295,
+     "shrunk:type": 0.31109298812183483,
+     "shrunk:context": 0.17677830236254036,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.32388101148063736,
+      "shrunk:context": 0.180237228370043
+     }
+    },
+    "5": {
+     "n_ref": 338,
+     "defined": 0.9733727810650887,
+     "counts": 0.6161614410154884,
+     "prior:type": 0.3298414460362072,
+     "prior:context": 0.17470373639840298,
+     "shrunk:type": 0.28725757001219043,
+     "shrunk:context": 0.1793834959467117,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.29691017159663174,
+      "shrunk:context": 0.18165445818221732
+     }
+    },
+    "10": {
+     "n_ref": 338,
+     "defined": 1.0,
+     "counts": 0.40910446682771545,
+     "prior:type": 0.3342212532730449,
+     "prior:context": 0.17593001631161587,
+     "shrunk:type": 0.26446889016441566,
+     "shrunk:context": 0.17632662313627112,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.26446889016441566,
+      "shrunk:context": 0.17632662313627112
+     }
+    },
+    "20": {
+     "n_ref": 338,
+     "defined": 1.0,
+     "counts": 0.2823962837703514,
+     "prior:type": 0.3342212532730449,
+     "prior:context": 0.17593001631161587,
+     "shrunk:type": 0.23126790153815246,
+     "shrunk:context": 0.1776356316910977,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.23126790153815246,
+      "shrunk:context": 0.1776356316910977
+     }
+    },
+    "50": {
+     "n_ref": 338,
+     "defined": 1.0,
+     "counts": 0.21292546203363022,
+     "prior:type": 0.3342212532730449,
+     "prior:context": 0.17593001631161587,
+     "shrunk:type": 0.193150882707682,
+     "shrunk:context": 0.17839596696345805,
+     "all_units": {
+      "prior:type": 0.3342212532730449,
+      "prior:context": 0.17593001631161587,
+      "shrunk:type": 0.193150882707682,
+      "shrunk:context": 0.17839596696345805
+     }
+    }
+   }
+  },
+  "chi2": {
+   "calibration_type": 1.0296742850564768,
+   "calibration_context": 1.005219287957251,
+   "a_type_on_test": 5.631385170946135,
+   "a_context_on_test": 22.419017489938316,
+   "deviance": {
+    "0.5": {
+     "n": 548,
+     "coverage": 0.785680904757454,
+     "counts": 93.74481837840088,
+     "prior:type": 7.60636880496034,
+     "prior:context": 3.91908867137307,
+     "shrunk:type": 7.380013904213164,
+     "shrunk:context": 3.914382199855376
+    },
+    "1": {
+     "n": 672,
+     "coverage": 0.9162850110602236,
+     "counts": 63.66888205220131,
+     "prior:type": 7.2163065313675645,
+     "prior:context": 3.4456090847241656,
+     "shrunk:type": 6.772040566462454,
+     "shrunk:context": 3.436106764327898
+    },
+    "2": {
+     "n": 731,
+     "coverage": 0.9625198616693149,
+     "counts": 32.58055784727295,
+     "prior:type": 7.00515463046172,
+     "prior:context": 3.296122590310217,
+     "shrunk:type": 6.131586182331149,
+     "shrunk:context": 3.267376018766232
+    },
+    "5": {
+     "n": 795,
+     "coverage": 0.9929899990653333,
+     "counts": 17.22653312864015,
+     "prior:type": 6.655266427214082,
+     "prior:context": 3.1521721449749864,
+     "shrunk:type": 4.96104875519047,
+     "shrunk:context": 3.083275552318193
+    },
+    "10": {
+     "n": 814,
+     "coverage": 0.9980995108577125,
+     "counts": 9.677661438972546,
+     "prior:type": 6.5533720752096425,
+     "prior:context": 3.103146994967106,
+     "shrunk:type": 4.128220934668123,
+     "shrunk:context": 2.9709773070892407
+    },
+    "20": {
+     "n": 827,
+     "coverage": 0.9995638221640651,
+     "counts": 5.774909301544797,
+     "prior:type": 6.488425158755064,
+     "prior:context": 3.083132659746479,
+     "shrunk:type": 3.3879412596137737,
+     "shrunk:context": 2.8711557525439595
+    },
+    "50": {
+     "n": 833,
+     "coverage": 0.9999065333208711,
+     "counts": 2.9469679998842198,
+     "prior:type": 6.443768447422085,
+     "prior:context": 3.0660046697115804,
+     "shrunk:type": 2.503506427352765,
+     "shrunk:context": 2.648561297347106
+    }
+   },
+   "time_error": {
+    "0.5": {
+     "n_ref": 175,
+     "defined": 0.24571428571428572,
+     "counts": 1.3062567780942183,
+     "prior:type": 0.21135346413018538,
+     "prior:context": 0.14246561154969953,
+     "shrunk:type": 0.22205479377572987,
+     "shrunk:context": 0.1412712231976953,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.24256022151174156,
+      "shrunk:context": 0.14801347947524257
+     }
+    },
+    "1": {
+     "n_ref": 175,
+     "defined": 0.5314285714285715,
+     "counts": 1.054402379643944,
+     "prior:type": 0.2062049282592208,
+     "prior:context": 0.16701422638701427,
+     "shrunk:type": 0.21743356166169,
+     "shrunk:context": 0.16586568094738338,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.2343504837341021,
+      "shrunk:context": 0.14792873786009655
+     }
+    },
+    "2": {
+     "n_ref": 175,
+     "defined": 0.76,
+     "counts": 0.6696024740044829,
+     "prior:type": 0.24203874016639046,
+     "prior:context": 0.1522636396771216,
+     "shrunk:type": 0.2377785166657996,
+     "shrunk:context": 0.15102253685986827,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.22769061462196724,
+      "shrunk:context": 0.14551361609061353
+     }
+    },
+    "5": {
+     "n_ref": 175,
+     "defined": 0.9142857142857143,
+     "counts": 0.47900776611884466,
+     "prior:type": 0.2238800013991197,
+     "prior:context": 0.14044750040579496,
+     "shrunk:type": 0.1839879437897262,
+     "shrunk:context": 0.1328582722143946,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.18919380522915064,
+      "shrunk:context": 0.14471372945486663
+     }
+    },
+    "10": {
+     "n_ref": 175,
+     "defined": 0.9714285714285714,
+     "counts": 0.33861866186152345,
+     "prior:type": 0.22843268829477809,
+     "prior:context": 0.1472856764995399,
+     "shrunk:type": 0.18118584886233008,
+     "shrunk:context": 0.15055482928195016,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.18238083620750922,
+      "shrunk:context": 0.1538785829769278
+     }
+    },
+    "20": {
+     "n_ref": 175,
+     "defined": 0.9942857142857143,
+     "counts": 0.21280255647644097,
+     "prior:type": 0.23128150413624682,
+     "prior:context": 0.1472856764995399,
+     "shrunk:type": 0.1584168948004283,
+     "shrunk:context": 0.14467132178716058,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.16093165361081516,
+      "shrunk:context": 0.1456949408451922
+     }
+    },
+    "50": {
+     "n_ref": 175,
+     "defined": 1.0,
+     "counts": 0.18828816109683127,
+     "prior:type": 0.23316046642212349,
+     "prior:context": 0.14819908991399522,
+     "shrunk:type": 0.15823743442530633,
+     "shrunk:context": 0.14351321781277224,
+     "all_units": {
+      "prior:type": 0.23316046642212349,
+      "prior:context": 0.14819908991399522,
+      "shrunk:type": 0.15823743442530633,
+      "shrunk:context": 0.14351321781277224
+     }
+    }
+   }
+  },
+  "chi3": {
+   "calibration_type": 0.9968185784228762,
+   "calibration_context": 1.0006037854996668,
+   "a_type_on_test": 57.44224054823286,
+   "a_context_on_test": 430.0152599062901,
+   "deviance": {
+    "0.5": {
+     "n": 274,
+     "coverage": 0.8672328304673489,
+     "counts": 83.03059702320722,
+     "prior:type": 2.149610210477595,
+     "prior:context": 1.1932490528071695,
+     "shrunk:type": 2.10595338019186,
+     "shrunk:context": 1.190382414996253
+    },
+    "1": {
+     "n": 304,
+     "coverage": 0.9275240004219855,
+     "counts": 48.31261553074787,
+     "prior:type": 2.0494442889593065,
+     "prior:context": 1.1637741403048174,
+     "shrunk:type": 1.9998095177747113,
+     "shrunk:context": 1.160744587408849
+    },
+    "2": {
+     "n": 334,
+     "coverage": 0.9834898196012237,
+     "counts": 28.66730904952498,
+     "prior:type": 2.009168153368522,
+     "prior:context": 1.1820132050155687,
+     "shrunk:type": 1.9395576128340344,
+     "shrunk:context": 1.1777311662828402
+    },
+    "5": {
+     "n": 342,
+     "coverage": 1.0,
+     "counts": 10.055327761132006,
+     "prior:type": 1.9956660493955456,
+     "prior:context": 1.1770126634272713,
+     "shrunk:type": 1.7752296549037492,
+     "shrunk:context": 1.169381722130387
+    },
+    "10": {
+     "n": 342,
+     "coverage": 1.0,
+     "counts": 5.376370611383297,
+     "prior:type": 1.9956660493955456,
+     "prior:context": 1.1770126634272713,
+     "shrunk:type": 1.6509597202211987,
+     "shrunk:context": 1.1651911642113002
+    },
+    "20": {
+     "n": 342,
+     "coverage": 1.0,
+     "counts": 3.38946876674334,
+     "prior:type": 1.9956660493955456,
+     "prior:context": 1.1770126634272713,
+     "shrunk:type": 1.5606207991021113,
+     "shrunk:context": 1.165120657095343
+    },
+    "50": {
+     "n": 342,
+     "coverage": 1.0,
+     "counts": 2.3156209536927532,
+     "prior:type": 1.9956660493955456,
+     "prior:context": 1.1770126634272713,
+     "shrunk:type": 1.4764666477916557,
+     "shrunk:context": 1.162845041074133
+    }
+   },
+   "time_error": {
+    "0.5": {
+     "n_ref": 57,
+     "defined": 0.24561403508771928,
+     "counts": 1.0822438341395413,
+     "prior:type": 0.12314415288951408,
+     "prior:context": 0.13213110672996822,
+     "shrunk:type": 0.11857439968275382,
+     "shrunk:context": 0.13278323055989222,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.1181042914455484,
+      "shrunk:context": 0.10359893958240658
+     }
+    },
+    "1": {
+     "n_ref": 57,
+     "defined": 0.47368421052631576,
+     "counts": 0.7113021380527722,
+     "prior:type": 0.10896304414068199,
+     "prior:context": 0.10298136272297478,
+     "shrunk:type": 0.10548893290254942,
+     "shrunk:context": 0.10542535808689064,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.11647840956138762,
+      "shrunk:context": 0.10412863270553885
+     }
+    },
+    "2": {
+     "n_ref": 57,
+     "defined": 0.7543859649122807,
+     "counts": 0.4467138062867595,
+     "prior:type": 0.1162321908955647,
+     "prior:context": 0.10372850106040003,
+     "shrunk:type": 0.113663959126886,
+     "shrunk:context": 0.10398801903043786,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.11521643642970268,
+      "shrunk:context": 0.10336096021994465
+     }
+    },
+    "5": {
+     "n_ref": 57,
+     "defined": 0.9824561403508771,
+     "counts": 0.32323555253015435,
+     "prior:type": 0.1104829835907108,
+     "prior:context": 0.1033549318916874,
+     "shrunk:type": 0.12137808661876444,
+     "shrunk:context": 0.10330809341406265,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.117842423599001,
+      "shrunk:context": 0.10118554714258748
+     }
+    },
+    "10": {
+     "n_ref": 57,
+     "defined": 1.0,
+     "counts": 0.2094441527769934,
+     "prior:type": 0.11200292304073962,
+     "prior:context": 0.10298136272297478,
+     "shrunk:type": 0.1004085611041504,
+     "shrunk:context": 0.10139918205783144,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.1004085611041504,
+      "shrunk:context": 0.10139918205783144
+     }
+    },
+    "20": {
+     "n_ref": 57,
+     "defined": 1.0,
+     "counts": 0.15870849901157064,
+     "prior:type": 0.11200292304073962,
+     "prior:context": 0.10298136272297478,
+     "shrunk:type": 0.09708772240759576,
+     "shrunk:context": 0.09914050405653524,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.09708772240759576,
+      "shrunk:context": 0.09914050405653524
+     }
+    },
+    "50": {
+     "n_ref": 57,
+     "defined": 1.0,
+     "counts": 0.137975735485786,
+     "prior:type": 0.11200292304073962,
+     "prior:context": 0.10298136272297478,
+     "shrunk:type": 0.09521727727627875,
+     "shrunk:context": 0.09851161184918475,
+     "all_units": {
+      "prior:type": 0.11200292304073962,
+      "prior:context": 0.10298136272297478,
+      "shrunk:type": 0.09521727727627875,
+      "shrunk:context": 0.09851161184918475
+     }
+    }
+   }
+  },
+  "chi4": {
+   "calibration_type": 0.981673265712721,
+   "calibration_context": 0.9911472367558853,
+   "a_type_on_test": 76.32078721800369,
+   "a_context_on_test": 90.9945674387849,
+   "deviance": {
+    "0.5": {
+     "n": 100,
+     "coverage": 0.8598382749326146,
+     "counts": 67.94760355069954,
+     "prior:type": 1.889825958879783,
+     "prior:context": 1.7783997262722595,
+     "shrunk:type": 1.8912572213006142,
+     "shrunk:context": 1.7791421483007794
+    },
+    "1": {
+     "n": 114,
+     "coverage": 0.9602425876010782,
+     "counts": 38.405636612027564,
+     "prior:type": 2.1088242069689604,
+     "prior:context": 1.9413770969913595,
+     "shrunk:type": 2.105559224305589,
+     "shrunk:context": 1.9385223267254623
+    },
+    "2": {
+     "n": 120,
+     "coverage": 1.0,
+     "counts": 21.95819975281287,
+     "prior:type": 2.089053114588617,
+     "prior:context": 1.9203979626973295,
+     "shrunk:type": 2.0691564527971402,
+     "shrunk:context": 1.9063127367461397
+    },
+    "5": {
+     "n": 120,
+     "coverage": 1.0,
+     "counts": 11.622078337383122,
+     "prior:type": 2.089053114588617,
+     "prior:context": 1.9203979626973295,
+     "shrunk:type": 2.049040088636262,
+     "shrunk:context": 1.8881380566622121
+    },
+    "10": {
+     "n": 120,
+     "coverage": 1.0,
+     "counts": 4.621960083598284,
+     "prior:type": 2.089053114588617,
+     "prior:context": 1.9203979626973295,
+     "shrunk:type": 1.977962173483494,
+     "shrunk:context": 1.8420254077858305
+    },
+    "20": {
+     "n": 120,
+     "coverage": 1.0,
+     "counts": 2.5058706473350916,
+     "prior:type": 2.089053114588617,
+     "prior:context": 1.9203979626973295,
+     "shrunk:type": 1.7971013110193346,
+     "shrunk:context": 1.7240507663086826
+    },
+    "50": {
+     "n": 120,
+     "coverage": 1.0,
+     "counts": 1.8608894807889707,
+     "prior:type": 2.089053114588617,
+     "prior:context": 1.9203979626973295,
+     "shrunk:type": 1.6827294750765822,
+     "shrunk:context": 1.665391502913525
+    }
+   },
+   "time_error": {
+    "0.5": {
+     "n_ref": 20,
+     "defined": 0.05,
+     "counts": NaN,
+     "prior:type": NaN,
+     "prior:context": NaN,
+     "shrunk:type": NaN,
+     "shrunk:context": NaN,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.10242269702845205,
+      "shrunk:context": 0.1112135773935114
+     }
+    },
+    "1": {
+     "n_ref": 20,
+     "defined": 0.45,
+     "counts": 0.5729710137610636,
+     "prior:type": 0.13643234999890683,
+     "prior:context": 0.08974790088651907,
+     "shrunk:type": 0.1334529070056773,
+     "shrunk:context": 0.09054627694821982,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.10331950699760833,
+      "shrunk:context": 0.10904068014099881
+     }
+    },
+    "2": {
+     "n_ref": 20,
+     "defined": 0.55,
+     "counts": 0.3942579206645719,
+     "prior:type": 0.09237535873765468,
+     "prior:context": 0.08974790088651907,
+     "shrunk:type": 0.09756233253199369,
+     "shrunk:context": 0.08831500842588656,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.10431047949685603,
+      "shrunk:context": 0.10744061820777168
+     }
+    },
+    "5": {
+     "n_ref": 20,
+     "defined": 0.95,
+     "counts": 0.2940016996875068,
+     "prior:type": 0.09728286971665871,
+     "prior:context": 0.08974790088651907,
+     "shrunk:type": 0.10581976930409721,
+     "shrunk:context": 0.0896183717745863,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.1084472371136295,
+      "shrunk:context": 0.10812979670058426
+     }
+    },
+    "10": {
+     "n_ref": 20,
+     "defined": 1.0,
+     "counts": 0.24628324804224916,
+     "prior:type": 0.1022739195054986,
+     "prior:context": 0.11145749449910622,
+     "shrunk:type": 0.11423349643633354,
+     "shrunk:context": 0.10200380387544335,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.11423349643633354,
+      "shrunk:context": 0.10200380387544335
+     }
+    },
+    "20": {
+     "n_ref": 20,
+     "defined": 1.0,
+     "counts": 0.19876128399933723,
+     "prior:type": 0.1022739195054986,
+     "prior:context": 0.11145749449910622,
+     "shrunk:type": 0.10120091682204238,
+     "shrunk:context": 0.10827965598723446,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.10120091682204238,
+      "shrunk:context": 0.10827965598723446
+     }
+    },
+    "50": {
+     "n_ref": 20,
+     "defined": 1.0,
+     "counts": 0.12576399597845037,
+     "prior:type": 0.1022739195054986,
+     "prior:context": 0.11145749449910622,
+     "shrunk:type": 0.09858489031842896,
+     "shrunk:context": 0.10386190898586367,
+     "all_units": {
+      "prior:type": 0.1022739195054986,
+      "prior:context": 0.11145749449910622,
+      "shrunk:type": 0.09858489031842896,
+      "shrunk:context": 0.10386190898586367
+     }
+    }
+   }
+  },
+  "phi": {
+   "calibration_type": 1.0141208172109835,
+   "calibration_context": 0.867737097692688,
+   "a_type_on_test": 2.88669574541257,
+   "a_context_on_test": 6.029323819957431,
+   "deviance": {
+    "0.5": {
+     "n": 278,
+     "coverage": 0.5206611570247934,
+     "counts": 109.79801426322547,
+     "prior:type": 1.2875074734367447,
+     "prior:context": 1.2145293228737777,
+     "shrunk:type": 1.2850834466770988,
+     "shrunk:context": 1.2138141940854212
+    },
+    "1": {
+     "n": 280,
+     "coverage": 0.5289256198347108,
+     "counts": 50.011831261080786,
+     "prior:type": 1.3074586496639768,
+     "prior:context": 1.2097661378029874,
+     "shrunk:type": 1.2994155044852485,
+     "shrunk:context": 1.2074417992788125
+    },
+    "2": {
+     "n": 282,
+     "coverage": 0.5371900826446281,
+     "counts": 25.091959564195697,
+     "prior:type": 1.3125983031303465,
+     "prior:context": 1.2103574188424104,
+     "shrunk:type": 1.3015764286629108,
+     "shrunk:context": 1.2076180873024653
+    },
+    "5": {
+     "n": 291,
+     "coverage": 0.5785123966942148,
+     "counts": 8.774737711096316,
+     "prior:type": 1.3891497542036493,
+     "prior:context": 1.2761384484746057,
+     "shrunk:type": 1.3558593669497456,
+     "shrunk:context": 1.2576871747333944
+    },
+    "10": {
+     "n": 302,
+     "coverage": 0.6170798898071626,
+     "counts": 5.1519447482435705,
+     "prior:type": 1.4373933036402236,
+     "prior:context": 1.2930358618159883,
+     "shrunk:type": 1.3949505204851465,
+     "shrunk:context": 1.2797107112676536
+    },
+    "20": {
+     "n": 317,
+     "coverage": 0.6776859504132231,
+     "counts": 3.203411895956628,
+     "prior:type": 1.6284985608706586,
+     "prior:context": 1.4639505721999018,
+     "shrunk:type": 1.5523635425281643,
+     "shrunk:context": 1.4373724190956545
+    },
+    "50": {
+     "n": 347,
+     "coverage": 0.8126721763085399,
+     "counts": 2.346527635689239,
+     "prior:type": 1.7993278115957096,
+     "prior:context": 1.5108630401480447,
+     "shrunk:type": 1.6133917699413196,
+     "shrunk:context": 1.4389546995087799
+    }
+   }
+  },
+  "psi": {
+   "calibration_type": 1.1033287604640731,
+   "calibration_context": 0.9713245609402718,
+   "a_type_on_test": 1.0243678150461437,
+   "a_context_on_test": 1.8763678671290382,
+   "deviance": {
+    "0.5": {
+     "n": 61,
+     "coverage": 0.6403688524590164,
+     "counts": 111.5700428040616,
+     "prior:type": 18.8616390010875,
+     "prior:context": 11.694998415782386,
+     "shrunk:type": 18.641294477710833,
+     "shrunk:context": 11.657216885102649
+    },
+    "1": {
+     "n": 66,
+     "coverage": 0.7008196721311475,
+     "counts": 57.182391873498965,
+     "prior:type": 18.153423745942682,
+     "prior:context": 11.503448523104218,
+     "shrunk:type": 17.792829829110644,
+     "shrunk:context": 11.434252025659427
+    },
+    "2": {
+     "n": 68,
+     "coverage": 0.7561475409836066,
+     "counts": 43.843233002414934,
+     "prior:type": 17.961190742400458,
+     "prior:context": 11.438361137486678,
+     "shrunk:type": 17.334957545372212,
+     "shrunk:context": 11.339161307566336
+    },
+    "5": {
+     "n": 78,
+     "coverage": 0.9026639344262295,
+     "counts": 29.289205183983785,
+     "prior:type": 16.99223754638145,
+     "prior:context": 10.617714548137776,
+     "shrunk:type": 15.426913878578757,
+     "shrunk:context": 10.359039353905485
+    },
+    "10": {
+     "n": 84,
+     "coverage": 0.9405737704918032,
+     "counts": 23.38828578553101,
+     "prior:type": 16.036697848256654,
+     "prior:context": 10.169954640613154,
+     "shrunk:type": 15.318289689391634,
+     "shrunk:context": 10.115031048569623
+    },
+    "20": {
+     "n": 90,
+     "coverage": 0.9631147540983607,
+     "counts": 15.86459745200586,
+     "prior:type": 15.34657260358259,
+     "prior:context": 9.73358645253877,
+     "shrunk:type": 12.40096887068515,
+     "shrunk:context": 9.04865636072053
+    },
+    "50": {
+     "n": 96,
+     "coverage": 0.9897540983606558,
+     "counts": 8.67443507559379,
+     "prior:type": 15.273920864340019,
+     "prior:context": 10.409822753412106,
+     "shrunk:type": 9.239692215198913,
+     "shrunk:context": 8.140682070124905
+    }
+   },
+   "time_error": {
+    "0.5": {
+     "n_ref": 14,
+     "defined": 0.14285714285714285,
+     "counts": NaN,
+     "prior:type": NaN,
+     "prior:context": NaN,
+     "shrunk:type": NaN,
+     "shrunk:context": NaN,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.4704052560274907,
+      "shrunk:context": 0.46215077337059624
+     }
+    },
+    "1": {
+     "n_ref": 14,
+     "defined": 0.35714285714285715,
+     "counts": 1.5096547571956245,
+     "prior:type": 0.46102171369413003,
+     "prior:context": 0.533143274932901,
+     "shrunk:type": 0.44743058984435286,
+     "shrunk:context": 0.4723429298885539,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.4699836695923647,
+      "shrunk:context": 0.44905375860552826
+     }
+    },
+    "2": {
+     "n_ref": 14,
+     "defined": 0.5,
+     "counts": 0.891117887099762,
+     "prior:type": 0.46102171369413003,
+     "prior:context": 0.533143274932901,
+     "shrunk:type": 0.34204906466798785,
+     "shrunk:context": 0.45904951093069174,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.47735254222294254,
+      "shrunk:context": 0.4435923530371682
+     }
+    },
+    "5": {
+     "n_ref": 14,
+     "defined": 0.7857142857142857,
+     "counts": 0.6833260099757296,
+     "prior:type": 0.4797887983608515,
+     "prior:context": 0.533143274932901,
+     "shrunk:type": 0.3465945162561787,
+     "shrunk:context": 0.4277019376023753,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.3083034324975392,
+      "shrunk:context": 0.40896820556556923
+     }
+    },
+    "10": {
+     "n_ref": 14,
+     "defined": 0.9285714285714286,
+     "counts": 0.3914187215970204,
+     "prior:type": 0.46102171369413003,
+     "prior:context": 0.4234754652381453,
+     "shrunk:type": 0.4920117566593253,
+     "shrunk:context": 0.37741137504824257,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.521160992259863,
+      "shrunk:context": 0.4359422004100045
+     }
+    },
+    "20": {
+     "n_ref": 14,
+     "defined": 0.9285714285714286,
+     "counts": 0.45420339197394566,
+     "prior:type": 0.46102171369413003,
+     "prior:context": 0.4234754652381453,
+     "shrunk:type": 0.46496337380563324,
+     "shrunk:context": 0.38523105862832846,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.5047115352816924,
+      "shrunk:context": 0.424878475125523
+     }
+    },
+    "50": {
+     "n_ref": 14,
+     "defined": 1.0,
+     "counts": 0.2444704064291504,
+     "prior:type": 0.4704052560274907,
+     "prior:context": 0.47830937008552316,
+     "shrunk:type": 0.24347127575321453,
+     "shrunk:context": 0.32112879809965256,
+     "all_units": {
+      "prior:type": 0.4704052560274907,
+      "prior:context": 0.47830937008552316,
+      "shrunk:type": 0.24347127575321453,
+      "shrunk:context": 0.32112879809965256
+     }
+    }
+   }
+  }
+ }
+}

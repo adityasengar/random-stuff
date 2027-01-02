@@ -1,0 +1,86 @@
+100 val peptides, 16 replicas of 100 ns each, 3 classifier seeds
+factor on the 50 ps rates for the long-lag target, median (quartiles) over units: phi 0.88 (0.65-1.06); psi 0.62 (0.48-0.80); chi1 0.89 (0.81-0.98); chi2 0.66 (0.54-1.00); chi3 1.00 (0.69-1.00); chi4 1.00 (1.00-1.00)
+  context prior | pooled | seed 0: done at 34 s; unseen state combinations in 0.07% of residue draws
+  structure classifier | pooled | seed 0: done at 47 s; unseen state combinations in 0.02% of residue draws
+  history classifier | pooled | seed 0: done at 68 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 0: done at 93 s; unseen state combinations in 0.03% of residue draws
+  anchored history classifier | pooled | seed 0: done at 128 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | pooled | seed 1: done at 142 s; unseen state combinations in 0.03% of residue draws
+  history classifier | pooled | seed 1: done at 163 s; unseen state combinations in 0.03% of residue draws
+  anchored classifier | pooled | seed 1: done at 188 s; unseen state combinations in 0.03% of residue draws
+  anchored history classifier | pooled | seed 1: done at 225 s; unseen state combinations in 0.03% of residue draws
+  structure classifier | pooled | seed 2: done at 240 s; unseen state combinations in 0.02% of residue draws
+  history classifier | pooled | seed 2: done at 261 s; unseen state combinations in 0.02% of residue draws
+  anchored classifier | pooled | seed 2: done at 286 s; unseen state combinations in 0.03% of residue draws
+  anchored history classifier | pooled | seed 2: done at 323 s; unseen state combinations in 0.03% of residue draws
+
+phi  (269 units, 814 transitions in MD, 0 units with a reference time)     mean (lowest-highest seed)
+  layer                         cross-entropy, MD frames      events MD/expected       events MD/rollout       time ratio, 50 ps       time error, 50 ps      time ratio, 500 ps      time error, 500 ps
+  MD, first 50 ns                                                                                  0.815                     nan                     nan                     nan                     nan
+  same model                                                                                       0.998                     nan                     nan                     nan                     nan
+  context prior                                                                                     1.06                     nan                     nan                     nan                     nan
+  structure classifier          0.00966 (0.00962-0.00971)         1.77 (1.7-1.84)         2.37 (2.1-2.77)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)
+  history classifier            0.00985 (0.00983-0.00988)        1.84 (1.71-2.01)        2.45 (2.23-2.67)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)
+  anchored classifier                                                                   1.08 (1.07-1.08)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)
+  anchored history classifier                                                           1.08 (1.06-1.09)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)           nan (nan-nan)
+
+psi  (51 units, 1724 transitions in MD, 14 units with a reference time)     mean (lowest-highest seed)
+  layer                         cross-entropy, MD frames      events MD/expected       events MD/rollout       time ratio, 50 ps       time error, 50 ps      time ratio, 500 ps      time error, 500 ps
+  MD, first 50 ns                                                                                   1.01                    1.64                   0.614                    1.28                   0.391
+  same model                                                                                       0.969                    1.04                    0.16                     1.1                   0.176
+  context prior                                                                                    0.977                    1.73                   0.643                   0.557                   0.666
+  structure classifier            0.0641 (0.0637-0.0645)        1.15 (1.12-1.21)         1.6 (1.51-1.74)        2.14 (1.96-2.28)     0.761 (0.675-0.825)        1.16 (1.01-1.26)     0.542 (0.479-0.658)
+  history classifier               0.0632 (0.063-0.0634)        1.14 (1.11-1.17)        1.61 (1.48-1.71)        1.92 (1.72-2.21)      0.645 (0.54-0.795)        1.42 (1.27-1.61)     0.536 (0.459-0.619)
+  anchored classifier                                                                 0.985 (0.973-1.01)         1.7 (1.68-1.74)     0.649 (0.609-0.678)     0.697 (0.679-0.719)      0.527 (0.499-0.55)
+  anchored history classifier                                                              1.02 (1-1.04)        1.66 (1.49-1.81)     0.595 (0.527-0.636)        1.19 (1.02-1.36)     0.456 (0.375-0.601)
+
+chi1  (346 units, 71982 transitions in MD, 340 units with a reference time)     mean (lowest-highest seed)
+  layer                         cross-entropy, MD frames      events MD/expected       events MD/rollout       time ratio, 50 ps       time error, 50 ps      time ratio, 500 ps      time error, 500 ps
+  MD, first 50 ns                                                                                      1                   0.985                   0.231                   0.936                   0.272
+  same model                                                                                       0.996                   0.962                   0.161                   0.948                   0.226
+  context prior                                                                                    0.994                    1.01                   0.173                   0.859                   0.258
+  structure classifier                 0.35 (0.349-0.35)         1.11 (1.1-1.12)        1.09 (1.07-1.09)        1.07 (1.04-1.11)     0.217 (0.201-0.232)      0.953 (0.91-0.984)     0.249 (0.238-0.259)
+  history classifier                  0.351 (0.35-0.351)         1.1 (1.08-1.12)         1.08 (1.06-1.1)        1.05 (1.03-1.07)      0.22 (0.209-0.229)      0.979 (0.954-1.02)      0.27 (0.262-0.281)
+  anchored classifier                                                                0.995 (0.994-0.995)     0.997 (0.995-0.999)     0.172 (0.164-0.181)     0.871 (0.866-0.875)      0.25 (0.239-0.259)
+  anchored history classifier                                                        0.993 (0.992-0.994)     0.996 (0.993-0.999)     0.181 (0.178-0.188)     0.939 (0.932-0.949)     0.224 (0.218-0.228)
+
+chi2  (177 units, 64861 transitions in MD, 169 units with a reference time)     mean (lowest-highest seed)
+  layer                         cross-entropy, MD frames      events MD/expected       events MD/rollout       time ratio, 50 ps       time error, 50 ps      time ratio, 500 ps      time error, 500 ps
+  MD, first 50 ns                                                                                  0.995                       1                   0.173                   0.909                   0.301
+  same model                                                                                           1                   0.985                  0.0842                   0.902                   0.249
+  context prior                                                                                     1.01                    1.02                   0.176                   0.691                   0.476
+  structure classifier               0.467 (0.466-0.467)        1.03 (1.02-1.03)     0.957 (0.952-0.966)     0.919 (0.911-0.929)     0.202 (0.187-0.223)     0.702 (0.671-0.733)      0.39 (0.359-0.433)
+  history classifier                 0.468 (0.467-0.468)        1.02 (1.02-1.03)     0.957 (0.951-0.964)     0.902 (0.888-0.911)     0.219 (0.214-0.227)     0.834 (0.794-0.879)        0.27 (0.229-0.3)
+  anchored classifier                                                                   1.01 (1.01-1.01)        1.02 (1.01-1.03)     0.168 (0.159-0.176)      0.735 (0.73-0.743)     0.377 (0.366-0.391)
+  anchored history classifier                                                           1.01 (1.01-1.01)           1.01 (1-1.02)     0.171 (0.159-0.185)       0.86 (0.85-0.868)     0.216 (0.204-0.231)
+
+chi3  (55 units, 38672 transitions in MD, 55 units with a reference time)     mean (lowest-highest seed)
+  layer                         cross-entropy, MD frames      events MD/expected       events MD/rollout       time ratio, 50 ps       time error, 50 ps      time ratio, 500 ps      time error, 500 ps
+  MD, first 50 ns                                                                                  0.989                    0.99                   0.091                     nan                     nan
+  same model                                                                                       0.995                    1.01                  0.0733                     nan                     nan
+  context prior                                                                                    0.995                    1.02                  0.0755                     nan                     nan
+  structure classifier               0.793 (0.792-0.794)     0.958 (0.943-0.966)     0.936 (0.923-0.945)     0.864 (0.832-0.894)     0.165 (0.148-0.186)           nan (nan-nan)           nan (nan-nan)
+  history classifier                 0.795 (0.794-0.796)     0.954 (0.949-0.962)     0.933 (0.927-0.937)     0.868 (0.841-0.904)     0.174 (0.162-0.195)           nan (nan-nan)           nan (nan-nan)
+  anchored classifier                                                                0.996 (0.996-0.997)        1.01 (1.01-1.01)  0.0865 (0.0783-0.0924)           nan (nan-nan)           nan (nan-nan)
+  anchored history classifier                                                        0.996 (0.993-0.998)           1.02 (1-1.03)    0.08 (0.0739-0.0875)           nan (nan-nan)           nan (nan-nan)
+
+chi4  (15 units, 13530 transitions in MD, 15 units with a reference time)     mean (lowest-highest seed)
+  layer                         cross-entropy, MD frames      events MD/expected       events MD/rollout       time ratio, 50 ps       time error, 50 ps      time ratio, 500 ps      time error, 500 ps
+  MD, first 50 ns                                                                                  0.962                    1.05                   0.141                     nan                     nan
+  same model                                                                                       0.994                    1.02                  0.0969                     nan                     nan
+  context prior                                                                                    0.995                    1.06                   0.117                     nan                     nan
+  structure classifier               0.875 (0.874-0.875)     0.937 (0.935-0.939)     0.926 (0.918-0.931)     0.803 (0.778-0.816)     0.231 (0.203-0.251)           nan (nan-nan)           nan (nan-nan)
+  history classifier                 0.875 (0.873-0.876)     0.937 (0.932-0.945)     0.934 (0.927-0.946)     0.764 (0.746-0.779)      0.269 (0.25-0.293)           nan (nan-nan)           nan (nan-nan)
+  anchored classifier                                                                0.994 (0.993-0.995)        1.05 (1.03-1.06)       0.127 (0.1-0.152)           nan (nan-nan)           nan (nan-nan)
+  anchored history classifier                                                        0.997 (0.996-0.998)        1.04 (1.03-1.06)    0.106 (0.0982-0.116)           nan (nan-nan)           nan (nan-nan)
+
+peptide slowest timescale, rollout / MD (second 50 ns); two quarters of MD against each other: median ratio 0.98, median error 0.39, n 78
+  layer                                         peptides            median ratio            median error          lower quartile          upper quartile
+  same model                                          79                   0.977                    0.28                   0.759                    1.33
+  context prior                                       78                    0.63                   0.538                   0.467                   0.929
+  structure classifier                        78 (78-78)     0.639 (0.624-0.666)     0.534 (0.521-0.548)      0.419 (0.41-0.428)      0.982 (0.911-1.06)
+  history classifier                          78 (78-78)     0.624 (0.618-0.632)     0.595 (0.552-0.618)       0.404 (0.4-0.413)       1.01 (0.949-1.05)
+  anchored classifier                         78 (78-78)        0.68 (0.664-0.7)       0.51 (0.503-0.52)     0.516 (0.501-0.527)      0.97 (0.956-0.985)
+  anchored history classifier                 78 (78-78)     0.732 (0.706-0.756)     0.451 (0.421-0.479)     0.537 (0.521-0.553)         1.1 (1.04-1.16)
+
+wrote exp22_runs/val.json in 323 s

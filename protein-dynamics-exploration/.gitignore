@@ -1,0 +1,7 @@
+ref*.npy
+*.pt
+*.npz
+*_log.txt
+__pycache__/
+*_out.txt
+ala2/data/

@@ -1,0 +1,28 @@
+{
+ "pot": "two_slow_2s",
+ "n": 200,
+ "seed": 1,
+ "bursts": 1000,
+ "n_cores": 4,
+ "share_frames_in_cores": 0.5183283582089552,
+ "jump_model_discard": [
+  1.0876536347822072,
+  1.195034901026177
+ ],
+ "events_discard": 1237.0,
+ "jump_model_basin": [
+  1.0451358714314087,
+  1.173363463623364
+ ],
+ "events_basin": 1272.0,
+ "jump_model_oracle": [
+  1.0257095384131232,
+  1.1598992690848529
+ ],
+ "events_oracle": 1289.0,
+ "peak_cut": 1e-05,
+ "classical_grid_lag_n": [
+  1.058423155853138,
+  2.653035566478864
+ ]
+}
